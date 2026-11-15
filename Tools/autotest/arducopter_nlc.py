@@ -136,6 +136,30 @@ class AutoTestCopterNLC(AutoTestCopter):
         self.setGCSfailsafe(0)
         self.set_parameter('FS_OPTIONS', fs_options)
 
+    def cc_scenario_battery_brake_land(self):
+        '''Battery failsafe brake/land action triggers BRAKE with P+PID and with the NLC (STA) custom controller'''
+        # Trigger low battery condition with failsafe set to brake/land, Brake mode brings copter to an immediate stop
+        # wait the vehicle to be ready to arm after reboot
+        self.wait_ready_to_arm()
+        self.batt_failsafe_init()
+        self.takeoffAndMoveAway()
+        #self.get_parameter('BATT_FS_LOW_ACT',bat_fs)
+        self.set_parameter('BATT_FS_LOW_ACT', 7)
+        self.delay_sim_time(10, reason="vehicle to move away")
+        self.change_mode('LOITER')
+        self.set_rc(1, 2000)
+        self.wait_groundspeed(8, 10)
+        self.set_parameter('SIM_BATT_VOLTAGE', 11.4)
+        self.wait_statustext("Battery 1 is low", timeout=60)
+        self.wait_mode('BRAKE')
+        t_brake = self.get_sim_time()
+        self.wait_groundspeed(0, 0.5)
+        self.progress("BRAKE: time to stop %.1f s" % (self.get_sim_time() - t_brake))
+        self.set_rc(1, 1500)
+        self.change_mode('LAND')
+        self.wait_landed_and_disarmed(timeout=150)  # LAND & disarm by
+                
+
     def cc_prearm_scenario(self):
         '''Pre-arm checks throttle with P+PID and with the NLC (STA) custom controller'''
         # The arm check confirm that UAV is healthy if failsafe is triggered.
@@ -177,13 +201,13 @@ class AutoTestCopterNLC(AutoTestCopter):
     def CustomControllerNLC_BatteryFailsafeBrakeLand(self):
         '''Battery failsafe brake/land action triggers BRAKE with P+PID and with the NLC (STA) custom controller'''
         # Trigger low battery condition with failsafe set to brake/land, Brake mode brings copter to an immediate stop
-        report = self.cc_ab_test(self.BatteryFailsafeBrakeLand)
+        report = self.cc_ab_test(self.cc_scenario_battery_brake_land, cc_stays_on=True, expect_flight=True)
         # time from the low battery warning to disarm, for the thesis report
         for label, r in report:
             t_low = [t for t, text in r['texts'] if "Battery 1 is low" in text]
             if not t_low:
                 raise NotAchievedException("%s: no low battery warning" % label)
-            self.progress("  %-6s low battery -> disarmed in %.1f s" % (label, r['disarm_t'] - t_low[0]))
+            # self.progress("  %-6s low battery -> disarmed in %.1f s" % (label, r['disarm_t'] - t_low[0]))
 
     def CustomControllerNLC_Battery(self):
         '''Two stage battery failsafe with P+PID and with the NLC (STA) custom controller'''
