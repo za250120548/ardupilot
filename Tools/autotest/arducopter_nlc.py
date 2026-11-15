@@ -31,6 +31,14 @@ class AutoTestCopterNLC(AutoTestCopter):
 
     # allowed lean beyond ATC_ANGLE_MAX before the test fails (deg)
     CC_TILT_MARGIN_DEG = 5
+    # saturation test: allowed lean beyond ATC_ANGLE_MAX while saturated (deg),
+    # time to level after the sticks are centred (s) and "level" tolerance (deg)
+    CC_SAT_TILT_MARGIN_DEG = 2
+    CC_SAT_RECOVERY_S = 2
+    CC_LEVEL_TOL_DEG = 3
+    # yaw imbalance test: thrust factor of motors 1+2 and maximum time to warn (s)
+    CC_YAW_ENGINE_MUL = 0.68
+    CC_YAW_FAULT_S = 150
 
     def cc_setup(self, cc_type, active):
         '''select the custom controller backend and switch it on or off with RC6'''
@@ -70,12 +78,14 @@ class AutoTestCopterNLC(AutoTestCopter):
                 results['armed'] = armed
         return hook
 
-    def cc_ab_test(self, scenario, cc_type=3, cc_label="STA", cc_stays_on=True, expect_flight=True):
+    def cc_ab_test(self, scenario, cc_type=3, cc_label="STA", cc_stays_on=True, expect_flight=True,
+                   tilt_margin_deg=None):
         '''run scenario() with the main controller and with the custom
         controller, apply the common checks to both and report the comparison.
         scenario() must take off, trigger the failsafe and end landed and disarmed
         (use expect_flight=False for scenarios that never arm, e.g. pre-arm checks).
-        cc_stays_on: fail if the custom controller is switched off during the scenario.'''
+        cc_stays_on: fail if the custom controller is switched off during the scenario.
+        tilt_margin_deg: allowed lean beyond ATC_ANGLE_MAX (default CC_TILT_MARGIN_DEG).'''
         report = []
         # Execute the scenario twice, once with the main controller and once with the custom controller
         for label, active in (("P+PID", False), (cc_label, True)):
@@ -84,7 +94,8 @@ class AutoTestCopterNLC(AutoTestCopter):
             self.cc_setup(cc_type, active)
             results = {'max_tilt_deg': 0.0, 'texts': [], 'armed': False, 'disarm_t': None}
             # if during flight the ATTITUTDE control exceeds the ATC_ANGLE_MAX + CC_TILT_MARGIN_DEG, the test fails
-            tilt_limit = self.get_parameter('ATC_ANGLE_MAX') + self.CC_TILT_MARGIN_DEG
+            margin = self.CC_TILT_MARGIN_DEG if tilt_margin_deg is None else tilt_margin_deg
+            tilt_limit = self.get_parameter('ATC_ANGLE_MAX') + margin
             self.install_message_hook_context(self.cc_flight_monitor(results, tilt_limit))
             t_start = self.get_sim_time()
             # executes the test scenario passed
@@ -243,6 +254,106 @@ class AutoTestCopterNLC(AutoTestCopter):
         '''GCS failsafe with P+PID and with the NLC (STA) custom controller'''
         report = self.cc_ab_test(self.cc_scenario_gcs_failsafe, cc_stays_on=True, expect_flight=True)
 
+    def cc_scenario_rc_failsafe(self):
+        '''RC link lost in flight: radio failsafe -> RTL, lands and disarms'''
+        self.set_parameters({
+            'FS_THR_ENABLE': 1,     # RTL
+            'FS_OPTIONS': 0,        # no exceptions
+        })
+        self.takeoffAndMoveAway()
+        # cause: the receiver stops sending pulses. The aux switches (RC6) are
+        # not read without valid RC, so the custom controller keeps its state
+        self.set_parameter('SIM_RC_FAIL', 1)
+        self.wait_statustext("Radio Failsafe", timeout=30)
+        self.wait_mode("RTL")
+        self.wait_landed_and_disarmed(timeout=250)
+        # remove the cause (the cleared message can arrive while the
+        # parameter is being set, so collect it from that moment)
+        self.context_collect('STATUSTEXT')
+        self.set_parameter('SIM_RC_FAIL', 0)
+        self.wait_statustext("Radio Failsafe Cleared", timeout=30, check_context=True)
+
+    def cc_scenario_saturation(self):
+        '''full throttle plus full roll in STABILIZE saturates the motors; on
+        release the vehicle must level within CC_SAT_RECOVERY_S'''
+        sat = {'max_pwm': 0}
+        self.cc_saturation.append(sat)
+        self.context_set_message_rate_hz('SERVO_OUTPUT_RAW', 50)
+
+        def motor_monitor(mav, m):
+            if m.get_type() == 'SERVO_OUTPUT_RAW':
+                sat['max_pwm'] = max(sat['max_pwm'], m.servo1_raw, m.servo2_raw, m.servo3_raw, m.servo4_raw)
+        self.install_message_hook_context(motor_monitor)
+
+        self.takeoff(20, mode="LOITER")
+        self.change_mode("STABILIZE")
+        self.set_rc(3, 1500)
+        self.delay_sim_time(2, reason="settle in STABILIZE")
+
+        # saturation: full throttle and full roll right
+        self.set_rc_from_map({1: 2000, 3: 2000})
+        self.delay_sim_time(3, reason="saturated manoeuvre")
+        pwm_sat = self.get_parameter('MOT_PWM_MIN') + self.get_parameter('MOT_SPIN_MAX') * (
+            self.get_parameter('MOT_PWM_MAX') - self.get_parameter('MOT_PWM_MIN')) - 10
+        if sat['max_pwm'] < pwm_sat:
+            raise NotAchievedException("motors did not saturate (max PWM %u < %u)" % (sat['max_pwm'], pwm_sat))
+
+        roll_deg = math.degrees(self.assert_receive_message('ATTITUDE').roll)
+        if roll_deg < self.get_parameter('ATC_ANGLE_MAX') - 5:
+            raise NotAchievedException("vehicle did not lean during the manoeuvre (roll %.1f deg)" % roll_deg)
+
+        # recovery: centre the sticks, the vehicle must level. The time is taken
+        # before the RC change; set_rc_from_map waits until the change is seen
+        t_release = self.get_sim_time()
+        self.set_rc_from_map({1: 1500, 3: 1500}, timeout=None)
+        self.wait_attitude(desroll=0, despitch=0, tolerance=self.CC_LEVEL_TOL_DEG,
+                           timeout=self.CC_SAT_RECOVERY_S)
+        sat['recovery_s'] = self.get_sim_time_cached() - t_release
+
+        self.change_mode("LAND")
+        self.wait_landed_and_disarmed(timeout=300)
+
+    def cc_scenario_yaw_imbalance(self):
+        '''weak diagonal motor pair (same spin direction) creates a steady yaw
+        torque; the yaw imbalance warning must still be raised'''
+        self.takeoff(20, mode="LOITER")
+        # set the multiplier before the mask: SIM_ENGINE_MUL defaults to 0
+        self.set_parameter('SIM_ENGINE_MUL', self.CC_YAW_ENGINE_MUL)
+        self.set_parameter('SIM_ENGINE_FAIL', 3)    # motors 1 and 2
+        self.cc_yaw_fault_t.append(self.get_sim_time())
+        self.wait_statustext("Yaw Imbalance", timeout=self.CC_YAW_FAULT_S)
+        # remove the cause
+        self.set_parameter('SIM_ENGINE_FAIL', 0)
+        self.change_mode("LAND")
+        self.wait_landed_and_disarmed(timeout=120)
+
+    def CustomControllerNLC_RCFailsafe(self):
+        '''Radio failsafe (RC loss) with P+PID and with the NLC (STA) custom controller'''
+        report = self.cc_ab_test(self.cc_scenario_rc_failsafe)
+        for label, r in report:
+            t_fs = [t for t, text in r['texts'] if text.startswith("Radio Failsafe") and "Cleared" not in text]
+            if not t_fs:
+                raise NotAchievedException("%s: no radio failsafe warning" % label)
+            self.progress("  %-6s radio failsafe -> disarmed in %.1f s" % (label, r['disarm_t'] - t_fs[0]))
+
+    def CustomControllerNLC_Saturation(self):
+        '''Motor saturation and recovery with P+PID and with the NLC (STA) custom controller'''
+        self.cc_saturation = []
+        report = self.cc_ab_test(self.cc_scenario_saturation, tilt_margin_deg=self.CC_SAT_TILT_MARGIN_DEG)
+        for (label, r), sat in zip(report, self.cc_saturation):
+            self.progress("  %-6s max lean %.1f deg, max motor PWM %u, levelled in %.2f s" % (
+                label, r['max_tilt_deg'], sat['max_pwm'], sat['recovery_s']))
+
+    def CustomControllerNLC_YawImbalance(self):
+        '''Yaw imbalance warning with P+PID and with the NLC (STA) custom controller'''
+        self.cc_yaw_fault_t = []
+        report = self.cc_ab_test(self.cc_scenario_yaw_imbalance)
+        for (label, r), t_fault in zip(report, self.cc_yaw_fault_t):
+            if any("Thrust Loss" in text for _, text in r['texts']):
+                self.progress("  %-6s note: thrust loss was also reported" % label)
+            t_yaw = [t for t, text in r['texts'] if "Yaw Imbalance" in text]
+            self.progress("  %-6s motor fault -> yaw imbalance warning in %.1f s" % (label, t_yaw[0] - t_fault))
+
     def tests(self):
         '''tests run by "test.CopterNLC"'''
         return [
@@ -251,4 +362,7 @@ class AutoTestCopterNLC(AutoTestCopter):
             self.CustomControllerNLC_VibrationFailsafe,
             self.CustomControllerNLC_Prearm,
             self.CustomControllerNLC_GCSFailsafe,
+            self.CustomControllerNLC_RCFailsafe,
+            self.CustomControllerNLC_Saturation,
+            self.CustomControllerNLC_YawImbalance,
         ]
