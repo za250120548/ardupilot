@@ -106,8 +106,8 @@ void AC_CustomControl::init(void)
 void AC_CustomControl::update(void)
 {
     if(_custom_controller_active && fast_rate_enabled()) {
-        static uint32_t now_ms = AP_HAL::millis(); // get time in milliseconds
-        // log a warning every 5 seconds if the custom controller is active but the fast loop is not enabled
+        uint32_t now_ms = AP_HAL::millis(); // get time in milliseconds
+        // log a warning every 5 seconds if the custom controller is active and the fast loop is not enabled
         if (now_ms - _last_fstrate_warn_ms > 2000) {
             GCS_SEND_TEXT(MAV_SEVERITY_WARNING, "CC: FSTRATE_ENABLE != 0, Custom Controller disabled");
             _last_fstrate_warn_ms = now_ms;
