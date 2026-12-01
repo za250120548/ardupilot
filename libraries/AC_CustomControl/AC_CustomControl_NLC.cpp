@@ -120,13 +120,9 @@ AC_CustomControl_NLC::AC_CustomControl_NLC(AC_CustomControl& frontend, AP_AHRS_V
     AP_Param::setup_object_defaults(this, var_info);
 }
 
-// sign function, optionally smoothed with a boundary layer
-float AC_CustomControl_NLC::sgn(float s) const
+// discontinuous sign function, returns -1, 0 or 1
+float AC_CustomControl_NLC::sgn(float s)
 {
-    const float eps = _eps.get();
-    if (is_positive(eps)) {
-        return s / (fabsf(s) + eps);
-    }
     if (is_positive(s)) {
         return 1.0f;
     }
@@ -134,6 +130,16 @@ float AC_CustomControl_NLC::sgn(float s) const
         return -1.0f;
     }
     return 0.0f;
+}
+
+// sign function smoothed with a boundary layer: s/(|s|+EPS)
+float AC_CustomControl_NLC::sgn_bl(float s) const
+{
+    const float eps = _eps.get();
+    if (is_positive(eps)) {
+        return s / (fabsf(s) + eps);
+    }
+    return sgn(s);
 }
 
 // one discrete-time Super-Twisting step (explicit Euler) for one axis
@@ -144,7 +150,7 @@ float AC_CustomControl_NLC::sta_axis(uint8_t axis, float s, float k1, float k2, 
     u_p = k1 * safe_sqrt(fabsf(s)) * (is_negative(s) ? -1.0f : 1.0f);
 
     // integral term: dv/dt = k2 * sign(s)
-    const float dv = _dt * (k2 * sgn(s));
+    const float dv = _dt * (k2 * sgn_bl(s));
 
     // conditional integration: when the mixer reports this axis is saturated,
     // do not let v grow further in the direction that drives the saturation

@@ -62,8 +62,11 @@ protected:
     // one Super-Twisting step for a single axis
     float sta_axis(uint8_t axis, float s, float k1, float k2, bool saturated, float &u_p);
 
-    // smooth or discontinuous sign function depending on EPS
-    float sgn(float s) const;
+    // discontinuous sign function, returns -1, 0 or 1
+    static float sgn(float s);
+
+    // sign function smoothed with the EPS boundary layer, pure sgn() if EPS <= 0
+    float sgn_bl(float s) const;
 
     bool option_set(Option opt) const { return (uint8_t(_options.get()) & uint8_t(opt)) != 0; }
 
