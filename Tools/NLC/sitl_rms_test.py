@@ -189,7 +189,7 @@ def rms(vals):
 def analyse(logfile, windows):
     """windows: dict name -> (t0_us, t1_us)"""
     #Dictionary of lists for each test phase (PID and STA)
-    res = {k: {'rate_Re': [], 'rate_Pe': [], 'rate_Ye': [], 'att_Re': [], 'att_Pe': [], 'TargetR': [], 'TargetP': [], 'TargetY': [], 'sR': [], 'sP': [], 'sY': [], 'oR': [], 'oP': [], 'oY': []} for k in windows}
+    res = {k: {'rate_Re': [], 'rate_Pe': [], 'rate_Ye': [], 'att_Re': [], 'att_Pe': [], 'sR': [], 'sP': [], 'sY': [], 'oR': [], 'oP': [], 'oY': []} for k in windows}
     samples = {k: {'attitude': [], 'rate': [], 'cnlc': [], 'ccmo': []} for k in windows}
     ccmo_open = {k: None for k in windows}   # CCMO row being assembled per phase
     log = DFReader.DFReader_binary(logfile, zero_time_base=False)
@@ -234,12 +234,6 @@ def analyse(logfile, windows):
                         row = samples[k]['cnlc'][-1]
                         row[OFFSET_TAR+m.I] = math.degrees(m.Tar) #Target Pitch and Yaw
                         row[OFFSET_U+m.I] = m.U #U Pitch and Yaw
-                    elif samples[k]['cnlc']:
-                        # axes 1 and 2 complete the row opened by axis 0; if the window started
-                        # mid-sample there is no open row yet, so they are skipped
-                        samples[k]['cnlc'][-1][m.I+1] = m.U
-                        #samples[k]['cnlc'][-1][m.I+1,m.I+3] = (m.Tar, m.U)
-                        #samples[k]['cnlc'][-1][m.I+3] = m.U
                 elif m.get_type() == 'CCMO':
                     # one CCMO message per motor and loop, all with the same TimeUS.
                     # Assemble them into one wide row per loop:
@@ -435,29 +429,31 @@ def main():
                                         {'PID': win_a, 'STA': win_b}, args.log_dir))
         csv_paths.append(write_params(logs[-1], args.log_dir))
 
-        rate = pd.read_csv(args.log_dir+'/STA_rate.csv')
-        cnlc = pd.read_csv(args.log_dir+'/STA_cnlc.csv')
-
-        merg = rate.merge(cnlc,on='time_s')
-        for ax in ['roll','pitch','yaw']:
-            diff = merg[f'Tar_{ax}_deg_s'] - merg[f'des_{ax}_deg_s']
-            print(f'RMS {ax:5s} RMS(Tar-Des) = {np.sqrt(np.mean(diff**2))}')
-            #print(f'RMS {ax:5s} RMS(Tar-Des) = {math.sqrt((diff**2).mean())}')
-
         print('\nRMS tracking error (deg/s for rate, deg for attitude)')
         print('%-6s %8s %8s %8s %8s %8s %6s' % ('', 'rate R', 'rate P', 'rate Y', 'att R', 'att P', 'n'))
         for k in ('PID', 'STA'):
-            r = res[k]
+            r = res[k]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
             print('%-6s %8.3f %8.3f %8.3f %8.3f %8.3f %6d' % (k, r['rate_Re'], r['rate_Pe'], r['rate_Ye'], r['att_Re'], r['att_Pe'], r['n']))
+        
+        print('\nRMS tracking error for STA sliding variable (Tar) vs P+PID desired (des) rate')
+        rate = pd.read_csv(os.path.join(args.log_dir, 'STA_rate.csv'))
+        cnlc = pd.read_csv(os.path.join(args.log_dir, 'STA_cnlc.csv'))
+        merg = rate.merge(cnlc,on='time_s')
+        for ax in ['roll','pitch','yaw']:
+            diff = merg[f'Tar_{ax}_deg_s'] - merg[f'des_{ax}_deg_s']
+            print('%5s %8.3f deg/s' % (ax, np.sqrt(np.mean(diff**2))))
+
         print('\ncontrol roughness, RMS of per-sample change of mixer input')
-        print('%-6s %8s %8s %8s' % ('', 'dU R', 'dU P', 'dU Y'))
+        print('%-6s %8s %8s %8s' % ('', 'dU R', 'dU P', 'dU Y'))                                                                                                                                            
         for k in ('PID', 'STA'):
             r = res[k]
             print('%-6s %8.5f %8.5f %8.5f' % (k, r['dUR'], r['dUP'], r['dUY']))
+
         print('\nimprovement STA vs PID (positive = STA better)')
         for ax in ('R', 'P', 'Y'):
             pid_rmse, sta_rmse = res['PID']['rate_'+ax+'e'], res['STA']['rate_'+ax+'e']
             print('  rate %s: %+6.1f %%' % (ax, 100.0 * (pid_rmse - sta_rmse) / pid_rmse))
+        
         print('\nSample CSVs:')
         for path in csv_paths:
             print(' ', path)
