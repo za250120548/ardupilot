@@ -35,6 +35,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import numpy as np
+import pandas as pd
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 os.environ.setdefault('MAVLINK20', '1')
@@ -53,6 +55,9 @@ HOME = '-35.363261,149.165230,584,353'
 
 # number of motors logged in CCMO (quad)
 N_MOTORS = 4
+
+OFFSET_TAR = 1
+OFFSET_U = 4
 
 # motor output chain configuration, applied BEFORE phase A so that both
 # controllers fly exactly the same plant. CC_OPTIONS=1 enables the CCMO log.
@@ -184,7 +189,7 @@ def rms(vals):
 def analyse(logfile, windows):
     """windows: dict name -> (t0_us, t1_us)"""
     #Dictionary of lists for each test phase (PID and STA)
-    res = {k: {'rate_Re': [], 'rate_Pe': [], 'rate_Ye': [], 'att_Re': [], 'att_Pe': [], 'sR': [], 'sP': [], 'sY': [], 'oR': [], 'oP': [], 'oY': []} for k in windows}
+    res = {k: {'rate_Re': [], 'rate_Pe': [], 'rate_Ye': [], 'att_Re': [], 'att_Pe': [], 'TargetR': [], 'TargetP': [], 'TargetY': [], 'sR': [], 'sP': [], 'sY': [], 'oR': [], 'oP': [], 'oY': []} for k in windows}
     samples = {k: {'attitude': [], 'rate': [], 'cnlc': [], 'ccmo': []} for k in windows}
     ccmo_open = {k: None for k in windows}   # CCMO row being assembled per phase
     log = DFReader.DFReader_binary(logfile, zero_time_base=False)
@@ -218,13 +223,23 @@ def analyse(logfile, windows):
                         (t - a, m.Roll, m.Pitch, m.Yaw, m.DesRoll, m.DesPitch, m.DesYaw))
                 elif m.get_type() == 'CNLC':
                     d[['sR', 'sP', 'sY'][m.I]].append(math.degrees(m.S))
+                    # CSV row: [t, Tar_R, Tar_P, Tar_Y, U_R, U_P, U_Y]
                     if m.I == 0:
-                        I0 = [t-a,m.U, None,None]
+                        I0 = [t-a, math.degrees(m.Tar),None,None, #Target Roll
+                              m.U,None,None] #U Roll
                         samples[k]['cnlc'].append(I0)
                     elif samples[k]['cnlc']:
                         # axes 1 and 2 complete the row opened by axis 0; if the window started
                         # mid-sample there is no open row yet, so they are skipped
+                        row = samples[k]['cnlc'][-1]
+                        row[OFFSET_TAR+m.I] = math.degrees(m.Tar) #Target Pitch and Yaw
+                        row[OFFSET_U+m.I] = m.U #U Pitch and Yaw
+                    elif samples[k]['cnlc']:
+                        # axes 1 and 2 complete the row opened by axis 0; if the window started
+                        # mid-sample there is no open row yet, so they are skipped
                         samples[k]['cnlc'][-1][m.I+1] = m.U
+                        #samples[k]['cnlc'][-1][m.I+1,m.I+3] = (m.Tar, m.U)
+                        #samples[k]['cnlc'][-1][m.I+3] = m.U
                 elif m.get_type() == 'CCMO':
                     # one CCMO message per motor and loop, all with the same TimeUS.
                     # Assemble them into one wide row per loop:
@@ -269,7 +284,7 @@ def write_samples(samples, output_dir):
                  'des_roll_deg_s', 'des_pitch_deg_s', 'des_yaw_deg_s',
                  # mixer input of whichever controller is active (RATE.ROut/POut/YOut)
                  'out_roll', 'out_pitch', 'out_yaw'),
-        'cnlc': ('time_s', 'U_roll', 'U_pitch', 'U_yaw'),
+        'cnlc': ('time_s','Tar_roll_deg_s','Tar_pitch_deg_s','Tar_yaw_deg_s','U_roll', 'U_pitch', 'U_yaw'),
         'ccmo': (('time_s', 'CC')
                  + tuple('Thr_m%d' % (i + 1) for i in range(N_MOTORS))
                  + tuple('Out_m%d' % (i + 1) for i in range(N_MOTORS))
@@ -419,6 +434,15 @@ def main():
         csv_paths.append(write_segments({'PID': seg_a, 'STA': seg_b},
                                         {'PID': win_a, 'STA': win_b}, args.log_dir))
         csv_paths.append(write_params(logs[-1], args.log_dir))
+
+        rate = pd.read_csv(args.log_dir+'/STA_rate.csv')
+        cnlc = pd.read_csv(args.log_dir+'/STA_cnlc.csv')
+
+        merg = rate.merge(cnlc,on='time_s')
+        for ax in ['roll','pitch','yaw']:
+            diff = merg[f'Tar_{ax}_deg_s'] - merg[f'des_{ax}_deg_s']
+            print(f'RMS {ax:5s} RMS(Tar-Des) = {np.sqrt(np.mean(diff**2))}')
+            #print(f'RMS {ax:5s} RMS(Tar-Des) = {math.sqrt((diff**2).mean())}')
 
         print('\nRMS tracking error (deg/s for rate, deg for attitude)')
         print('%-6s %8s %8s %8s %8s %8s %6s' % ('', 'rate R', 'rate P', 'rate Y', 'att R', 'att P', 'n'))
