@@ -189,8 +189,8 @@ Vector3f AC_CustomControl_NLC::update(void)
 
     // ---- attitude error, same definition used by the ArduCopter main controller ----
     Quaternion attitude_body;
-    _ahrs->get_quat_body_to_ned(attitude_body);
-    Quaternion attitude_target = _att_control->get_attitude_target_quat();
+    _ahrs->get_quat_body_to_ned(attitude_body); // Get current attitude in body frame in NED coordinates, where the body is now
+    Quaternion attitude_target = _att_control->get_attitude_target_quat(); //Get the target attitude of body frame in NED coordinates, where the body frame shall be
 
     // x,y: thrust-vector tilt error, z: heading error. Body frame, rad.
     Vector3f attitude_error;
@@ -201,7 +201,7 @@ Vector3f AC_CustomControl_NLC::update(void)
     const Quaternion rotation_target_to_body = attitude_body.inverse() * attitude_target;
     const Vector3f ang_vel_ff = rotation_target_to_body * _att_control->get_attitude_target_ang_vel();
 
-    // ---- sliding surface s = lambda*e + w_ff - w ----
+    // ---- sliding surface s = lambda*e + w_ff - w ---- how far we are from the desired state
     const Vector3f lambda{_lambda_roll.get(), _lambda_pitch.get(), _lambda_yaw.get()};
     const Vector3f k1{_k1_roll.get(), _k1_pitch.get(), _k1_yaw.get()};
     const Vector3f k2{_k2_roll.get(), _k2_pitch.get(), _k2_yaw.get()};
