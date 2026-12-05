@@ -37,7 +37,7 @@ import tempfile
 import time
 import numpy as np
 import pandas as pd
-
+lambda_rms = lambda x: np.sqrt(np.mean(np.square(x)))
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 os.environ.setdefault('MAVLINK20', '1')
 try:
@@ -428,6 +428,38 @@ def main():
         csv_paths.append(write_segments({'PID': seg_a, 'STA': seg_b},
                                         {'PID': win_a, 'STA': win_b}, args.log_dir))
         csv_paths.append(write_params(logs[-1], args.log_dir))
+
+        print('\nRMS Attitude error (deg for roll/pitch/yaw)')
+        seg=pd.read_csv(os.path.join(args.log_dir, 'segments.csv')) #Get segments.csv data
+        a = seg[seg.phase=='PID'].t_start_s.values #Start time of PID segment
+        b = seg[seg.phase=='STA'].t_start_s.values #Start time of STA segment
+        pid_att = pd.read_csv(os.path.join(args.log_dir, 'PID_attitude.csv'))
+        sta_att = pd.read_csv(os.path.join(args.log_dir, 'STA_attitude.csv'))
+        t = pid_att.time_s.values
+        k = np.searchsorted(a, t, side='right') - 1 # segmento de cada muestra
+        t_sta = b[k] + (t - a[k]) 
+        ok = (k >= 0) & (t_sta >= sta_att.time_s.iloc[0]) & (t_sta <= sta_att.time_s.iloc[-1]) # accept what is between STA attitude sequence time after start or before the end.
+
+        # Transitions: -0.1 to +0.7 s around each joistick change
+        near = np.zeros(len(t), bool)
+        for x in a[1:]:
+            near |= (t >= x - 0.1) & (t <= x + 0.7)
+
+        # Differences and RMS (Roll & Pitch)
+        for c in ('des_roll_deg', 'des_pitch_deg'):
+            s = np.interp(t_sta, sta_att.time_s, sta_att[c])
+            d = pid_att[c].values - s
+            print('%-14s Out of trans: RMS %.3f max %.3f | Within trans: RMS %.3f max %.3f' % (
+                c, lambda_rms(d[ok & ~near]), abs(d[ok & ~near]).max(),
+                lambda_rms(d[ok & near]), abs(d[ok & near]).max()))
+
+        # 5. Yaw, course relative to the start of each phase
+        uy = lambda D: np.degrees(np.unwrap(np.radians(D.des_yaw_deg.values)))
+        py = uy(pid_att) - uy(pid_att)[0]
+        sy = np.interp(t_sta, sta_att.time_s, uy(sta_att) - uy(sta_att)[0])
+        d = (py - sy)[ok]
+        print('%-14s RMS %.3f max %.3f' % ('des_yaw rel.', lambda_rms(d), abs(d).max()))
+
 
         print('\nRMS tracking error (deg/s for rate, deg for attitude)')
         print('%-6s %8s %8s %8s %8s %8s %6s' % ('', 'rate R', 'rate P', 'rate Y', 'att R', 'att P', 'n'))
