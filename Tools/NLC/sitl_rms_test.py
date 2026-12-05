@@ -185,6 +185,12 @@ def fly_profile(sitl, ch6, speedup):
 def rms(vals):
     return math.sqrt(sum(v * v for v in vals) / len(vals)) if vals else float('nan')
 
+#find the latest log folder nlc_sitl_* in the log dir given, by creation time
+def created(path):
+    st = os.stat(path)
+    #st_birthtime is the real creation time where the OS provides it;
+    #on Linux fall back to ctime (last inode/metadata change)
+    return getattr(st, 'st_birthtime', st.st_ctime)
 
 def analyse(logfile, windows):
     """windows: dict name -> (t0_us, t1_us)"""
@@ -312,6 +318,30 @@ def write_segments(segments, windows, output_dir):
     return path
 
 
+def write_windows(windows, output_dir):
+    """one row per phase with its absolute log window (t0_us, t1_us), to re-analyse the log later"""
+    path = os.path.join(output_dir, 'windows.csv')
+    with open(path, 'w', newline='') as output:
+        writer = csv.writer(output)
+        writer.writerow(('phase', 't0_us', 't1_us'))
+        for phase, (t0, t1) in windows.items():
+            writer.writerow((phase, int(t0), int(t1)))
+    return path
+
+
+def read_windows(output_dir):
+    """inverse of write_windows: dict phase -> (t0_us, t1_us)"""
+    path = os.path.join(output_dir, 'windows.csv')
+    if not os.path.exists(path):
+        raise RuntimeError('%s not found; this run was made before windows.csv was saved, '
+                           'run SITL again with --sitl-run' % path)
+    windows = {}
+    with open(path, newline='') as f:
+        for row in csv.DictReader(f):
+            windows[row['phase']] = (int(row['t0_us']), int(row['t1_us']))
+    return windows
+
+
 def write_params(logfile, output_dir):
     """last value of every parameter in the log (PARM), for reproducibility"""
     values = {}
@@ -351,85 +381,120 @@ def main():
     work = os.path.join(tempfile.gettempdir(),foldername)
 
     ap = argparse.ArgumentParser()
-    ap.add_argument('--binary', default=os.path.join(ROOT, 'build/sitl/bin/arducopter'))
+    ap.add_argument('--binary', default=os.path.join(ROOT, 'build/SITL_x86_64_linux_gnu/bin/arducopter'))
     ap.add_argument('--speedup', type=int, default=5)
+    ap.add_argument('--sitl-run', action='store_true', help='run SITL; by default, analyse existing logs in --log-dir')
     ap.add_argument('--param', action='append', default=[], help='NAME=VALUE applied before flight')
     ap.add_argument('--log-dir', help='directory for the PID/STA attitude and rate logs and CSV files ', default=work)
     ap.add_argument('--clean', action='store_true', help='at the end, delete the files and directories '
                                                            'this run created in the log directory')
     args = ap.parse_args()
 
-    
-    # --log-dir is the parent directory; each run gets its own nlc_sitl_<timestamp> folder
-    if args.log_dir != work:
-        args.log_dir = os.path.join(args.log_dir, foldername)
-    args.log_dir = os.path.abspath(args.log_dir)
-    preexisting = set(os.listdir(args.log_dir)) if os.path.isdir(args.log_dir) else None
-    os.makedirs(args.log_dir, exist_ok=True)
+    if args.sitl_run:
+        # --log-dir is the parent directory; each run gets its own nlc_sitl_<timestamp> folder
+        if args.log_dir != work:
+            args.log_dir = os.path.join(args.log_dir, foldername) #different log dir from default, update
+        args.log_dir = os.path.abspath(args.log_dir)
+        preexisting = set(os.listdir(args.log_dir)) if os.path.isdir(args.log_dir) else None
+        os.makedirs(args.log_dir, exist_ok=True)
     
     print('work dir:', args.log_dir)
     sitl = SITL(args.binary, args.log_dir, args.speedup)
     try:
-        # first boot: configure, then reboot so CC_TYPE takes effect
-        sitl.start(wipe=True)
-        for name, val in [('CC_TYPE', 3), ('CC_AXIS_MASK', 7), ('RC6_OPTION', 109),
-                          ('LOG_BITMASK', 180223), ('LOG_DISARMED', 0)]:
-            sitl.set_param(name, val)
-        sitl.stop()
-        sitl.start()
-        # same motor output chain for both phases; --param can still override it
-        for name, val in MOTOR_SETUP:
-            sitl.set_param(name, val)
-        for kv in ['CC3_OPT=1'] + args.param:
-            k, v = kv.split('=')
-            sitl.set_param(k, float(v))
+        if args.sitl_run: #Run SITL and fly the profile, otherwise just analyse existing logs in --log-dir
+            # first boot: configure, then reboot so CC_TYPE takes effect
+            sitl.start(wipe=True)
+            for name, val in [('CC_TYPE', 3), ('CC_AXIS_MASK', 7), ('RC6_OPTION', 109),
+                            ('LOG_BITMASK', 180223), ('LOG_DISARMED', 0)]:
+                sitl.set_param(name, val)
+            sitl.stop()
+            sitl.start()
+            # same motor output chain for both phases; --param can still override it
+            for name, val in MOTOR_SETUP:
+                sitl.set_param(name, val)
+            for kv in ['CC3_OPT=1'] + args.param:
+                k, v = kv.split('=')
+                sitl.set_param(k, float(v))
 
-        # wait for the EKF and arm in GUIDED
-        sitl.mode('GUIDED')
-        t_end = time.time() + 180
-        while time.time() < t_end:
-            sitl.rc(thr=1000)
-            sitl.command(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM, 1)
-            sitl.pump(1.0, thr=1000)
-            if sitl.mav.motors_armed():
-                break
+            # wait for the EKF and arm in GUIDED
+            sitl.mode('GUIDED')
+            t_end = time.time() + 180
+            while time.time() < t_end:
+                sitl.rc(thr=1000)
+                sitl.command(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM, 1)
+                sitl.pump(1.0, thr=1000)
+                if sitl.mav.motors_armed():
+                    break
+            else:
+                raise RuntimeError('could not arm')
+            print('armed')
+            sitl.command(mavutil.mavlink.MAV_CMD_NAV_TAKEOFF, 0, 0, 0, 0, 0, 0, 10)
+            t_end = time.time() + 60
+            while sitl.alt() < 9.0:
+                sitl.pump(0.2, thr=1500)
+                if time.time() > t_end:
+                    raise RuntimeError('takeoff timeout')
+            print('altitude reached, switching to ALT_HOLD')
+            sitl.mode('ALT_HOLD')
+            sitl.pump(3.0 / args.speedup)
+
+            print('phase A: Testing main controller (P+PID)')
+            win_a, seg_a = fly_profile(sitl, 1000, args.speedup)
+
+            print('phase B: Testing NLC Super-Twisting controller')
+            #switch to NLC controller by raising RC6, then fly the same profile
+            sitl.pump(1.0 / args.speedup, ch6=2000)
+            win_b, seg_b = fly_profile(sitl, 2000, args.speedup)
+            #turn NLC off again so we can land with the main controller
+            sitl.pump(1.0 / args.speedup, ch6=1000)
+
+            sitl.mode('LAND')
+            t_end = time.time() + 120
+            while sitl.mav.motors_armed() and time.time() < t_end:
+                sitl.pump(0.5)
+            sitl.stop()
+
+            logs = sorted(glob.glob(os.path.join(args.log_dir, 'logs', '*.BIN')), key=os.path.getmtime)
+            res, samples = analyse(logs[-1], {'PID': win_a, 'STA': win_b})
+            csv_paths = write_samples(samples, args.log_dir)
+            csv_paths.append(write_segments({'PID': seg_a, 'STA': seg_b},
+                                            {'PID': win_a, 'STA': win_b}, args.log_dir))
+            csv_paths.append(write_windows({'PID': win_a, 'STA': win_b}, args.log_dir))
+            csv_paths.append(write_params(logs[-1], args.log_dir))
+        #just analyse existing logs in --log-dir
+        #search for the latest created log folder nlc_sitl_* in the log_dir,
+        # and analyse the last log in that folder
         else:
-            raise RuntimeError('could not arm')
-        print('armed')
-        sitl.command(mavutil.mavlink.MAV_CMD_NAV_TAKEOFF, 0, 0, 0, 0, 0, 0, 10)
-        t_end = time.time() + 60
-        while sitl.alt() < 9.0:
-            sitl.pump(0.2, thr=1500)
-            if time.time() > t_end:
-                raise RuntimeError('takeoff timeout')
-        print('altitude reached, switching to ALT_HOLD')
-        sitl.mode('ALT_HOLD')
-        sitl.pump(3.0 / args.speedup)
+            print('\n SITL run skipped, analysing last log in %s' % args.log_dir)
+            #find the latest created log folder nlc_sitl_* in the log_dir, and analyse the last log in that folder
+            pattern = os.path.join(args.log_dir, 'nlc_sitl_*') #e.g. /tmp/nlc_sitl_*
+            candidates = glob.glob(pattern) #all names that match
+            run_dirs = []
 
-        print('phase A: Testing main controller (P+PID)')
-        win_a, seg_a = fly_profile(sitl, 1000, args.speedup)
+            for d in candidates:
+                if os.path.isdir(d):
+                    run_dirs.append(d)
+            if len(run_dirs) == 0:
+                raise RuntimeError('no nlc_sitl_* folders found in %s' % args.log_dir)
 
-        print('phase B: Testing NLC Super-Twisting controller')
-        #switch to NLC controller by raising RC6, then fly the same profile
-        sitl.pump(1.0 / args.speedup, ch6=2000)
-        win_b, seg_b = fly_profile(sitl, 2000, args.speedup)
-        #turn NLC off again so we can land with the main controller
-        sitl.pump(1.0 / args.speedup, ch6=1000)
-
-        sitl.mode('LAND')
-        t_end = time.time() + 120
-        while sitl.mav.motors_armed() and time.time() < t_end:
-            sitl.pump(0.5)
-        sitl.stop()
-
-        logs = sorted(glob.glob(os.path.join(args.log_dir, 'logs', '*.BIN')), key=os.path.getmtime)
-        res, samples = analyse(logs[-1], {'PID': win_a, 'STA': win_b})
-        csv_paths = write_samples(samples, args.log_dir)
-        csv_paths.append(write_segments({'PID': seg_a, 'STA': seg_b},
-                                        {'PID': win_a, 'STA': win_b}, args.log_dir))
-        csv_paths.append(write_params(logs[-1], args.log_dir))
-
-        print('\nRMS Attitude error (deg for roll/pitch/yaw)')
+            run_dirs.sort(key=created) #sort by creation time
+            latest = run_dirs[-1] #get the latest folder
+            args.log_dir = os.path.abspath(latest)
+            print('analysing log folder:', args.log_dir)
+            #logs = sorted(glob.glob(os.path.join(args.log_dir, 'logs', '*.BIN
+            logs = os.path.join(args.log_dir, 'logs', '*.BIN')
+            logs = sorted(glob.glob(logs), key=os.path.getmtime)
+            if len(logs) == 0:
+                raise RuntimeError('no logs found in %s' % os.path.join(args.log_dir, 'logs'))
+            print('\n logs found in %s:' % os.path.join(args.log_dir, 'logs'))
+            
+            #get win_a, win_b saved by the SITL run in windows.csv
+            windows = read_windows(args.log_dir)
+            win_a, win_b = windows['PID'], windows['STA']
+            res, samples = analyse(logs[-1], {'PID': win_a, 'STA': win_b})
+            csv_paths = sorted(glob.glob(os.path.join(args.log_dir, '*.csv')))
+            
+        print('\nRMS Attitude error deg (for roll/pitch/yaw) between P+PID and STA controllers, using the same desired attitude signal')
         seg=pd.read_csv(os.path.join(args.log_dir, 'segments.csv')) #Get segments.csv data
         a = seg[seg.phase=='PID'].t_start_s.values #Start time of PID segment
         b = seg[seg.phase=='STA'].t_start_s.values #Start time of STA segment
@@ -445,20 +510,27 @@ def main():
         for x in a[1:]:
             near |= (t >= x - 0.1) & (t <= x + 0.7)
 
-        # Differences and RMS (Roll & Pitch)
+        # Differences and RMS (Roll & Pitch) PID vs STA
         for c in ('des_roll_deg', 'des_pitch_deg'):
             s = np.interp(t_sta, sta_att.time_s, sta_att[c])
             d = pid_att[c].values - s
-            print('%-14s Out of trans: RMS %.3f max %.3f | Within trans: RMS %.3f max %.3f' % (
+            print('%-14s Out of transitions: RMS %.3fº max %.3fº | Within the transitions: RMS %.3fº max %.3fº' % (
                 c, lambda_rms(d[ok & ~near]), abs(d[ok & ~near]).max(),
                 lambda_rms(d[ok & near]), abs(d[ok & near]).max()))
 
-        # 5. Yaw, course relative to the start of each phase
-        uy = lambda D: np.degrees(np.unwrap(np.radians(D.des_yaw_deg.values)))
-        py = uy(pid_att) - uy(pid_att)[0]
-        sy = np.interp(t_sta, sta_att.time_s, uy(sta_att) - uy(sta_att)[0])
-        d = (py - sy)[ok]
-        print('%-14s RMS %.3f max %.3f' % ('des_yaw rel.', lambda_rms(d), abs(d).max()))
+        #Yaw, course relative to the start of each phase
+        #uy = lambda D: np.degrees(np.unwrap(np.radians(D.des_yaw_deg.values)))
+        #py = uy(pid_att) - uy(pid_att)[0]
+        #sy = np.interp(t_sta, sta_att.time_s, uy(sta_att) - uy(sta_att)[0])
+        #d = (py - sy)[ok]
+        #print('%-14s Out of transitions: RMS %.3fº max %.3fº | Within the transitions: RMS %.3fº max %.3fº' % ('des_yaw rel.', lambda_rms(d), abs(d).max()))
+        uy  = lambda D: np.degrees(np.unwrap(np.radians(D.des_yaw_deg.values)))
+        rP  = np.gradient(uy(pid_att), pid_att.time_s.values)
+        rS  = np.gradient(uy(sta_att), sta_att.time_s.values)
+        d   = rP - np.interp(t_sta, sta_att.time_s, rS)
+        print('%-14s  Out of transitions: RMS %.3fº max %.3fº | Within the transitions: RMS %.3fº max %.3fº (°/s)' % ('des_yaw_rate',
+            lambda_rms(d[ok & ~near]), abs(d[ok & ~near]).max(),
+            lambda_rms(d[ok & near]), abs(d[ok & near]).max()))
 
 
         print('\nRMS tracking error (deg/s for rate, deg for attitude)')
