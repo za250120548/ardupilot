@@ -264,7 +264,7 @@ def fig_rms(rb, rc, ab, ac, lb, lc, metrics):
     for (k, n), b, c in zip(AXES, vb, vc):
         metrics.append(('rms_error_tasa_deg_s', n, b, c, improvement(b, c)))
     if ab is not None and ac is not None:
-        att = (('roll', 'Roll'), ('pitch', 'Pitch'))
+        att = (('roll', 'Roll'), ('pitch', 'Pitch'),('yaw', 'Yaw'))
         vb2 = [rms(ab['des_%s_deg' % k] - ab['%s_deg' % k]) for k, _ in att]
         vc2 = [rms(ac['des_%s_deg' % k] - ac['%s_deg' % k]) for k, _ in att]
         bar_pair(axs[1], [n for _, n in att], vb2, vc2, lb, lc, 'RMS error de actitud (°)')
