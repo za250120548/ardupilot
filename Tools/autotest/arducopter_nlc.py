@@ -351,8 +351,16 @@ class AutoTestCopterNLC(AutoTestCopter):
         for (label, r), t_fault in zip(report, self.cc_yaw_fault_t):
             if any("Thrust Loss" in text for _, text in r['texts']):
                 self.progress("  %-6s note: thrust loss was also reported" % label)
-            t_yaw = [t for t, text in r['texts'] if "Yaw Imbalance" in text]
-            self.progress("  %-6s motor fault -> yaw imbalance warning in %.1f s" % (label, t_yaw[0] - t_fault))
+            yaw = [(t, text) for t, text in r['texts'] if "Yaw Imbalance" in text]
+            t_yaw, text_yaw = yaw[0]
+            # the warning prints the filtered |I| x 100 in mixer units (not normalised by IMAX).
+            # Below 75% of IMAX the filtered branch cannot have fired, so the trigger
+            # was the unfiltered I reaching +IMAX (positive saturation of the integrator)
+            imax = self.get_parameter('ATC_RAT_YAW_IMAX')
+            printed = float(text_yaw.split()[-1].rstrip('%'))
+            cause = "filtered |I| > 75% IMAX" if printed > 75.0 * imax else "unfiltered I = +IMAX"
+            self.progress("  %-6s motor fault -> yaw imbalance warning in %.1f s: '%s' (IMAX %.3f, trigger: %s)" % (
+                label, t_yaw - t_fault, text_yaw, imax, cause))
 
     def tests(self):
         '''tests run by "test.CopterNLC"'''
