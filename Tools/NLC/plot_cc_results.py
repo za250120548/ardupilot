@@ -18,6 +18,7 @@ Entradas (en RUN_DIR):
     <B>_ccmo.csv, <C>_ccmo.csv           cadena por motor: Thr, Out, PWM
     segments.csv                         inicio de cada maniobra (opcional)
     params.csv                           parámetros del vuelo (opcional)
+    cnlc_all.csv                         todos los mensajes CNLC del log (opcional)
     (B = --baseline-prefix, C = --custom-prefix)
 
 Salidas (en RUN_DIR/figs o --out):
@@ -30,6 +31,7 @@ Salidas (en RUN_DIR/figs o --out):
     07_linealidad_ccmo        Out vs Thr por motor contra la recta teórica
     08_reversibilidad_ccmo    residuos de Out = f(Thr), de su inversa y del PWM
     09_pwm_motores            PWM de cada motor en el tiempo
+    10_estados_sta            S, UP, V y U del STA (CNLC) en todo el log, por eje
     metricas.csv              todas las métricas numéricas de las figuras
 """
 
@@ -415,6 +417,37 @@ def fig_effort(rb, rc, lb, lc, metrics):
     return fig
 
 
+# variables internas del STA en cnlc_all.csv: (columna, etiqueta, a grados)
+CNLC_VARS = (('S', 's (°/s)', True), ('UP', 'u_p = k1|s|^½ sgn(s)', False),
+             ('V', 'v (integrador)', False), ('U', 'u = u_p + v', False))
+
+
+def fig_cnlc(cn, lc):
+    """S, UP, V y U por eje sobre todo el log; sombreado = ventanas de cada fase"""
+    fig, axs = plt.subplots(len(CNLC_VARS), 3, figsize=(12, 8.5), sharex=True, sharey='row')
+    t = cn.TimeUS / 1e6
+    for col, (ax_key, ax_name) in enumerate(AXES):
+        sel = (cn.axis == ax_key).values
+        for row, (field, label, deg) in enumerate(CNLC_VARS):
+            a = axs[row, col]
+            for ph, c in (('PID', C_BASE), ('STA', C_CUSTOM)):
+                tp = t[(cn.phase == ph).values]
+                if len(tp):
+                    a.axvspan(tp.min(), tp.max(), color=c, alpha=0.08, linewidth=0)
+            y = cn[field][sel]
+            a.plot(t[sel], np.degrees(y) if deg else y, color=C_CUSTOM, linewidth=0.7)
+            if row == 0:
+                a.set_title(ax_name)
+            if col == 0:
+                a.set_ylabel(label)
+            if row == len(CNLC_VARS) - 1:
+                a.set_xlabel('tiempo del log (s)')
+    fig.suptitle('Variables internas del %s (CNLC); sombreado: ventanas de las fases' % lc,
+                 x=0.01, ha='left')
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+    return fig
+
+
 def ccmo_arrays(dfs, n_motors):
     """apila Thr, Out, PWM de todos los motores; solo filas en vuelo (Thr > 0)"""
     thr, out, pwm, mot = [], [], [], []
@@ -593,6 +626,14 @@ def main():
         written += save(fig_pwm(ccmo_b, ccmo_c, lb, lc, args.motors), out_dir, '09_pwm_motores', fmt)
     else:
         print('aviso: no hay CSV de CCMO; se omiten las figs. 07-09')
+
+    cnlc_path = os.path.join(args.run_dir, 'cnlc_all.csv')
+    cnlc_all = pd.read_csv(cnlc_path) if os.path.exists(cnlc_path) else None
+    if cnlc_all is not None and len(cnlc_all):
+        written += save(fig_cnlc(cnlc_all, lc), out_dir, '10_estados_sta', fmt)
+    else:
+        print('aviso: no hay cnlc_all.csv (corre sitl_rms_test.py sobre esta corrida); '
+              'se omite la fig. 10')
 
     mpath = os.path.join(out_dir, 'metricas.csv')
     with open(mpath, 'w', newline='') as fh:

@@ -22,6 +22,11 @@ Usage (from the ArduPilot root, after ./waf copter):
 Each run also writes separate PID/STA attitude and rate CSV files, suitable for
 plotting measured and desired roll, pitch, and yaw over time, plus the STA
 output (CNLC) and the per-motor output chain (CCMO: mixer thrust, actuator, PWM).
+
+cnlc_all.csv keeps every CNLC message of the whole log (all axes and fields,
+raw units as logged, not only the phase windows), so the internal STA values
+recorded in flight (S, UP, V, U, ...) are available, including the switch-on
+and switch-off of the custom controller between phases.
 """
 
 import argparse
@@ -304,6 +309,45 @@ def write_samples(samples, output_dir):
     return paths
 
 
+# fields of the CNLC log message (AC_CustomControl_NLC::log_axis), in log order
+CNLC_FIELDS = ('TimeUS', 'I', 'Tar', 'Act', 'S', 'UP', 'V', 'U')
+AXIS_NAMES = ('roll', 'pitch', 'yaw')
+
+
+def write_cnlc_all(logfile, windows, output_dir):
+    """every CNLC message of the log in one CSV, one row per message (long format).
+
+    Columns: the CNLC fields exactly as logged (TimeUS, I, Tar, Act, S, UP, V, U;
+    Tar/Act/S in rad/s, UP/V/U in mixer units), plus
+      axis       roll/pitch/yaw from I
+      phase      PID/STA if TimeUS falls in that phase window, 'none' otherwise
+                 (e.g. switch-on/off of the custom controller between phases)
+      t_phase_s  time since the start of that phase window, empty for 'none'
+    """
+    path = os.path.join(output_dir, 'cnlc_all.csv')
+    n = 0
+    log = DFReader.DFReader_binary(logfile, zero_time_base=False)
+    with open(path, 'w', newline='') as output:
+        writer = csv.writer(output)
+        writer.writerow(CNLC_FIELDS + ('axis', 'phase', 't_phase_s'))
+        while True:
+            m = log.recv_match(type='CNLC')
+            if m is None:
+                break
+            phase, t_phase = 'none', ''
+            for k, (a, b) in windows.items():
+                if a <= m.TimeUS <= b:
+                    phase, t_phase = k, (m.TimeUS - a) / 1e6
+                    break
+            axis = AXIS_NAMES[m.I] if m.I < len(AXIS_NAMES) else str(m.I)
+            # repr keeps the full float precision of the log
+            writer.writerow([getattr(m, f) for f in CNLC_FIELDS] + [axis, phase, t_phase])
+            n += 1
+    if n == 0:
+        print('warning: no CNLC messages in %s (is CC3_OPT bit 0 set?)' % logfile)
+    return path
+
+
 def write_segments(segments, windows, output_dir):
     """one row per stick segment and phase, times relative to the phase window start"""
     path = os.path.join(output_dir, 'segments.csv')
@@ -461,6 +505,7 @@ def main():
                                             {'PID': win_a, 'STA': win_b}, args.log_dir))
             csv_paths.append(write_windows({'PID': win_a, 'STA': win_b}, args.log_dir))
             csv_paths.append(write_params(logs[-1], args.log_dir))
+            csv_paths.append(write_cnlc_all(logs[-1], {'PID': win_a, 'STA': win_b}, args.log_dir))
         #just analyse existing logs in --log-dir
         #search for the latest created log folder nlc_sitl_* in the log_dir,
         # and analyse the last log in that folder
@@ -492,6 +537,8 @@ def main():
             windows = read_windows(args.log_dir)
             win_a, win_b = windows['PID'], windows['STA']
             res, samples = analyse(logs[-1], {'PID': win_a, 'STA': win_b})
+            # runs made before cnlc_all.csv existed get it from their log
+            write_cnlc_all(logs[-1], {'PID': win_a, 'STA': win_b}, args.log_dir)
             csv_paths = sorted(glob.glob(os.path.join(args.log_dir, '*.csv')))
             
         print('\nRMS Attitude error deg (for roll/pitch/yaw) between P+PID and STA controllers, using the same desired attitude signal')
