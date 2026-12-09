@@ -1,0 +1,960 @@
+AT-0001.6: ##################################################################################
+AT-0001.6: ########## CustomControllerNLC_BatteryFailsafeBrakeLand (Battery failsafe brake/land action triggers BRAKE with P+PID and with the NLC (STA) custom controller)  ##########
+AT-0001.6: ##################################################################################
+AT-0001.6: Downloading parameters
+AT-0001.6: AP: ArduCopter V4.8.0-dev (d9909f94)
+AT-0001.6: AP: f7beec683bd242b6ae14364474a1cb2c
+AT-0001.6: AP: Frame: QUAD/PLUS
+AT-0001.9: Downloaded 1428 parameters OK (attempt=1)
+AT-0001.9: Doing timesync roundtrip
+AT-0002.0: Received: TIMESYNC {tc1 : 8065197000, ts1 : 142250}
+AT-0002.0: Received TIMESYNC response after 0.000000s
+AT-0002.0: RC values good
+AT-0002.0: Changing mode to STABILIZE
+AT-0002.0: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0002.0: Got mode STABILIZE
+AT-0002.0: -
+AT-0002.0: ---------- cc_scenario_battery_brake_land with P+PID  ----------
+AT-0002.0: -
+AT-0002.0: set_parameters: ({'CC_TYPE': 3, 'CC_AXIS_MASK': 7, 'RC6_OPTION': 109})
+AT-0002.0: CC_TYPE want=3.000000 autopilot=None (attempt=1/30)
+AT-0002.0: Requesting (CC_TYPE)
+AT-0002.0: CC_AXIS_MASK want=7.000000 autopilot=None (attempt=1/30)
+AT-0002.0: Requesting (CC_AXIS_MASK)
+AT-0002.0: RC6_OPTION want=109.000000 autopilot=None (attempt=1/30)
+AT-0002.0: Requesting (RC6_OPTION)
+AT-0002.1: Received wanted PARAM_VALUE CC_TYPE=0.000000
+AT-0002.1: Received wanted PARAM_VALUE CC_AXIS_MASK=0.000000
+AT-0002.1: Received wanted PARAM_VALUE RC6_OPTION=0.000000
+AT-0002.1: CC_TYPE want=3.000000 autopilot=0.0 (attempt=2/30)
+AT-0002.1: Sending set (CC_TYPE) to (3.000000) (old=0.000000)
+AT-0002.1: CC_AXIS_MASK want=7.000000 autopilot=0.0 (attempt=2/30)
+AT-0002.1: Sending set (CC_AXIS_MASK) to (7.000000) (old=0.000000)
+AT-0002.1: RC6_OPTION want=109.000000 autopilot=0.0 (attempt=2/30)
+AT-0002.1: Sending set (RC6_OPTION) to (109.000000) (old=0.000000)
+AT-0002.1: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0002.1: AP: GPS 1: detected u-blox
+AT-0002.1: Received wanted PARAM_VALUE CC_TYPE=3.000000
+AT-0002.1: Received wanted PARAM_VALUE CC_AXIS_MASK=7.000000
+AT-0002.1: Received wanted PARAM_VALUE RC6_OPTION=109.000000
+AT-0002.1: AP: Reboot to enable selected custom controller
+AT-0002.1: CC_TYPE want=3.000000 autopilot=3.0 (attempt=3/30)
+AT-0002.1: CC_TYPE is now 3.000000
+AT-0002.1: CC_AXIS_MASK want=7.000000 autopilot=7.0 (attempt=3/30)
+AT-0002.1: CC_AXIS_MASK is now 7.000000
+AT-0002.1: RC6_OPTION want=109.000000 autopilot=109.0 (attempt=3/30)
+AT-0002.1: RC6_OPTION is now 109.000000
+AT-0002.1: RC values good
+AT-0002.1: AP: Reboot to enable selected custom controller
+AT-0002.1: Drained 39 messages from mav (4988.346426/s)
+AT-0002.2: Rebooting SITL
+AT-0002.2: Sending param_request_read for (STAT_RESET)
+AT-0002.2: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1430, param_index : 65535}
+AT-0002.2: Sending param_request_read for (STAT_BOOTCNT)
+AT-0002.3: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 2.0, param_type : 4, param_count : 1430, param_index : 65535}
+AT-0002.3: Sending reboot command
+AT-0002.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0002.3: Sending param_request_read for (STAT_BOOTCNT)
+AT-0002.3: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+AT-0002.4: AP: Reboot to enable selected custom controller
+AT-0002.4: AP: RCInput: decoding UDP (Pulses)
+AT-0002.4: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : ESC_CALIBRATION, param_value : 0.0, param_type : 2, param_count : 1430, param_index : 65535}
+AT-0002.4: (ESC_CALIBRATION) != (STAT_BOOTCNT)
+AT-0002.4: Sending param_request_read for (STAT_BOOTCNT)
+AT-0002.4: AP: Calibrating barometer
+AT-0002.4: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 3.0, param_type : 4, param_count : 1430, param_index : 65535}
+AT-0002.4: current=3.0 required=3
+AT-0002.4: Doing timesync roundtrip
+AT-0002.4: Received: TIMESYNC {tc1 : 750624000, ts1 : 145250}
+AT-0002.4: Received TIMESYNC response after 0.000032s
+AT-0002.4: Calling initialise-after-reboot
+AT-0002.4: Drained 0 messages from mav (0.000000/s)
+AT-0002.4: Doing timesync roundtrip
+AT-0002.4: Received: TIMESYNC {tc1 : 1043840000, ts1 : 146250}
+AT-0002.4: Received TIMESYNC response after 0.000029s
+AT-0002.6: AP: Barometer 1 calibration complete
+AT-0002.6: AP: Barometer 2 calibration complete
+AT-0002.6: AP: ArduPilot Ready
+AT-0002.7: AP: Custom controller is OFF
+AT-0002.7: AP: RC7: SaveWaypoint MIDDLE
+AT-0002.7: Reboot complete
+AT-0002.7: set_parameters: ({})
+AT-0002.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_REQUEST_MESSAGE=512) (p1=164.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0002.7: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: Location(lat=-35.3629380 lng=149.1650850 no-alt) start-loc: Location(lat=-35.3629380 lng=149.1650850 alt=584.08m-ABSOLUTE))
+AT-0002.7: Sending param_request_read for (CC_TYPE)
+AT-0002.8: get_parameter(CC_TYPE): PARAM_VALUE {param_id : CC_TYPE, param_value : 3.0, param_type : 2, param_count : 1442, param_index : 65535}
+AT-0002.8: Sending param_request_read for (ATC_ANGLE_MAX)
+AT-0002.8: get_parameter(ATC_ANGLE_MAX): PARAM_VALUE {param_id : ATC_ANGLE_MAX, param_value : 30.0, param_type : 9, param_count : 1442, param_index : 65535}
+AT-0002.8: AP: EKF3 IMU0 initialised
+AT-0002.8: AP: EKF3 IMU1 initialised
+AT-0002.8: AP: AHRS: EKF3 active
+AT-0002.8: Waiting for ready to arm
+AT-0002.8: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0002.9: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1442, param_index : 65535}
+AT-0002.9: Waiting for EKF value 831
+AT-0002.9: Want=831 got=1024 errors=1024
+AT-0002.9: AP: EKF3 IMU1 tilt alignment complete
+AT-0002.9: AP: EKF3 IMU0 tilt alignment complete
+AT-0002.9: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0002.9: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0003.0: Want=831 got=167 errors=128
+AT-0003.1: Want=831 got=167 errors=128
+AT-0003.2: Want=831 got=167 errors=128
+AT-0003.3: Want=831 got=167 errors=128
+AT-0003.3: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0003.3: AP: GPS 1: detected u-blox
+AT-0003.4: Want=831 got=167 errors=128
+AT-0003.6: Want=831 got=167 errors=128
+AT-0003.7: Want=831 got=167 errors=128
+AT-0003.8: Want=831 got=167 errors=128
+AT-0003.9: Want=831 got=167 errors=128
+AT-0004.0: Want=831 got=167 errors=128
+AT-0004.1: Want=831 got=167 errors=128
+AT-0004.2: Want=831 got=167 errors=128
+AT-0004.3: Want=831 got=167 errors=128
+AT-0004.4: AP: EKF3 IMU1 origin set
+AT-0004.4: AP: Field Elevation Set: 584m
+AT-0004.4: AP: EKF3 IMU0 origin set
+AT-0004.4: Want=831 got=167 errors=128
+AT-0004.5: Want=831 got=167 errors=128
+AT-0004.7: Want=831 got=167 errors=128
+AT-0004.8: Want=831 got=167 errors=128
+AT-0004.9: Want=831 got=167 errors=128
+AT-0005.0: Want=831 got=167 errors=128
+AT-0005.1: Want=831 got=167 errors=128
+AT-0005.2: Want=831 got=167 errors=128
+AT-0005.3: Want=831 got=167 errors=128
+AT-0005.4: Want=831 got=167 errors=128
+AT-0005.5: Want=831 got=167 errors=128
+AT-0005.7: Want=831 got=167 errors=128
+AT-0005.8: Want=831 got=167 errors=128
+AT-0005.9: Want=831 got=167 errors=128
+AT-0006.0: Want=831 got=167 errors=128
+AT-0006.1: Want=831 got=167 errors=128
+AT-0006.2: Want=831 got=167 errors=128
+AT-0006.3: Want=831 got=167 errors=128
+AT-0006.4: Want=831 got=167 errors=128
+AT-0006.5: AP: EKF3 IMU0 is using GPS
+AT-0006.5: AP: EKF3 IMU1 is using GPS
+AT-0006.5: EKF Flags OK
+AT-0006.5: Waiting for GPS health
+AT-0006.6: GPS healthy after 0.000000/30.000000 seconds
+AT-0006.6: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 42542143})
+AT-0006.6: Doing timesync roundtrip
+AT-0006.6: Received: TIMESYNC {tc1 : 42795466000, ts1 : 147250}
+AT-0006.6: Received TIMESYNC response after 0.000000s
+AT-0006.7: Took 38 seconds to become armable
+AT-0006.7: Configure battery failsafe parameters
+AT-0006.7: set_parameters: ({'BATT_LOW_VOLT': 11.5, 'BATT_CRT_VOLT': 10.1, 'BATT_FS_LOW_ACT': 0, 'BATT_FS_CRT_ACT': 0, 'FS_OPTIONS': 0, 'SIM_BATT_VOLTAGE': 12.5})
+AT-0006.7: BATT_LOW_VOLT want=11.500000 autopilot=None (attempt=1/60)
+AT-0006.7: Requesting (BATT_LOW_VOLT)
+AT-0006.7: BATT_CRT_VOLT want=10.100000 autopilot=None (attempt=1/60)
+AT-0006.7: Requesting (BATT_CRT_VOLT)
+AT-0006.7: BATT_FS_LOW_ACT want=0.000000 autopilot=None (attempt=1/60)
+AT-0006.7: Requesting (BATT_FS_LOW_ACT)
+AT-0006.7: BATT_FS_CRT_ACT want=0.000000 autopilot=None (attempt=1/60)
+AT-0006.7: Requesting (BATT_FS_CRT_ACT)
+AT-0006.7: FS_OPTIONS want=0.000000 autopilot=None (attempt=1/60)
+AT-0006.7: Requesting (FS_OPTIONS)
+AT-0006.7: SIM_BATT_VOLTAGE want=12.500000 autopilot=None (attempt=1/60)
+AT-0006.7: Requesting (SIM_BATT_VOLTAGE)
+AT-0006.7: Received wanted PARAM_VALUE BATT_LOW_VOLT=10.500000
+AT-0006.7: Received wanted PARAM_VALUE BATT_CRT_VOLT=0.000000
+AT-0006.7: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=0.000000
+AT-0006.7: Received wanted PARAM_VALUE BATT_FS_CRT_ACT=0.000000
+AT-0006.7: Received wanted PARAM_VALUE FS_OPTIONS=16.000000
+AT-0006.7: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.600000
+AT-0006.7: BATT_LOW_VOLT want=11.500000 autopilot=10.5 (attempt=2/60)
+AT-0006.7: Sending set (BATT_LOW_VOLT) to (11.500000) (old=10.500000)
+AT-0006.7: BATT_CRT_VOLT want=10.100000 autopilot=0.0 (attempt=2/60)
+AT-0006.7: Sending set (BATT_CRT_VOLT) to (10.100000) (old=0.000000)
+AT-0006.7: BATT_FS_LOW_ACT want=0.000000 autopilot=0.0 (attempt=2/60)
+AT-0006.7: BATT_FS_LOW_ACT is now 0.000000
+AT-0006.7: BATT_FS_CRT_ACT want=0.000000 autopilot=0.0 (attempt=2/60)
+AT-0006.7: BATT_FS_CRT_ACT is now 0.000000
+AT-0006.7: FS_OPTIONS want=0.000000 autopilot=16.0 (attempt=2/60)
+AT-0006.7: Sending set (FS_OPTIONS) to (0.000000) (old=16.000000)
+AT-0006.7: SIM_BATT_VOLTAGE want=12.500000 autopilot=12.600000381469727 (attempt=2/60)
+AT-0006.7: Sending set (SIM_BATT_VOLTAGE) to (12.500000) (old=12.600000)
+AT-0006.7: Received wanted PARAM_VALUE BATT_LOW_VOLT=11.500000
+AT-0006.7: Received wanted PARAM_VALUE BATT_CRT_VOLT=10.100000
+AT-0006.7: Received wanted PARAM_VALUE FS_OPTIONS=0.000000
+AT-0006.7: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.500000
+AT-0006.7: BATT_LOW_VOLT want=11.500000 autopilot=11.5 (attempt=3/60)
+AT-0006.7: BATT_LOW_VOLT is now 11.500000
+AT-0006.7: BATT_CRT_VOLT want=10.100000 autopilot=10.100000381469727 (attempt=3/60)
+AT-0006.7: BATT_CRT_VOLT is now 10.100000
+AT-0006.7: FS_OPTIONS want=0.000000 autopilot=0.0 (attempt=3/60)
+AT-0006.7: FS_OPTIONS is now 0.000000
+AT-0006.7: SIM_BATT_VOLTAGE want=12.500000 autopilot=12.5 (attempt=3/60)
+AT-0006.7: SIM_BATT_VOLTAGE is now 12.500000
+AT-0006.7: Centering sticks
+AT-0006.8: RC values good
+AT-0006.8: TAKEOFF
+AT-0006.8: Changing mode to GUIDED
+AT-0006.8: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=4.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0006.8: Got mode GUIDED
+AT-0006.8: Drained 0 messages from mav (0.000000/s)
+AT-0006.8: Waiting for ready to arm
+AT-0006.9: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0006.9: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1442, param_index : 65535}
+AT-0006.9: Waiting for EKF value 831
+AT-0006.9: Want=831 got=831 errors=0
+AT-0006.9: EKF Flags OK
+AT-0006.9: Waiting for GPS health
+AT-0006.9: GPS healthy after 0.000000/30.000000 seconds
+AT-0007.0: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 46457243})
+AT-0007.0: Doing timesync roundtrip
+AT-0007.1: Received: TIMESYNC {tc1 : 46913678000, ts1 : 150250}
+AT-0007.1: Received TIMESYNC response after 0.000000s
+AT-0007.1: Took 2 seconds to become armable
+AT-0007.1: Arm motors with MAVLink cmd
+AT-0007.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_COMPONENT_ARM_DISARM=400) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0007.1: ACK received: COMMAND_ACK {command : 400, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0007.1: AP: Arming motors
+AT-0007.2: Motors ARMED
+AT-0007.2: Sending COMMAND_LONG to (1,1) (MAV_CMD_NAV_TAKEOFF=22) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=50.000000)
+AT-0007.2: ACK received: COMMAND_ACK {command : 22, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0007.2: Waiting for Altitude=52.00 with accuracy 3.00
+AT-0007.2: Altitude=0.00 (want 52.000000 +- 3.000000)
+AT-0007.4: Altitude=0.00 (want 52.000000 +- 3.000000)
+AT-0007.5: Altitude=0.00 (want 52.000000 +- 3.000000)
+AT-0007.6: Altitude=0.74 (want 52.000000 +- 3.000000)
+AT-0007.7: Altitude=2.18 (want 52.000000 +- 3.000000)
+AT-0007.7: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0007.7: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0007.8: Altitude=5.20 (want 52.000000 +- 3.000000)
+AT-0007.9: Altitude=7.53 (want 52.000000 +- 3.000000)
+AT-0008.1: Altitude=11.18 (want 52.000000 +- 3.000000)
+AT-0008.2: Altitude=14.18 (want 52.000000 +- 3.000000)
+AT-0008.3: Altitude=16.50 (want 52.000000 +- 3.000000)
+AT-0008.4: Altitude=19.48 (want 52.000000 +- 3.000000)
+AT-0008.5: Altitude=22.35 (want 52.000000 +- 3.000000)
+AT-0008.7: Altitude=26.14 (want 52.000000 +- 3.000000)
+AT-0008.8: Altitude=28.71 (want 52.000000 +- 3.000000)
+AT-0008.9: Altitude=32.37 (want 52.000000 +- 3.000000)
+AT-0009.0: Altitude=34.98 (want 52.000000 +- 3.000000)
+AT-0009.1: Altitude=37.49 (want 52.000000 +- 3.000000)
+AT-0009.2: Altitude=40.68 (want 52.000000 +- 3.000000)
+AT-0009.3: Altitude=43.30 (want 52.000000 +- 3.000000)
+AT-0009.4: Altitude=45.98 (want 52.000000 +- 3.000000)
+AT-0009.6: Altitude=48.40 (want 52.000000 +- 3.000000)
+AT-0009.6: Attained Altitude=49.357
+AT-0009.6: Waiting for Altitude=50024.50 with accuracy 49975.50
+AT-0009.7: Altitude=49.96 (got 50024.500000 +- 49975.500000)
+AT-0009.7: Attained Altitude=49.958
+AT-0009.7: TAKEOFF COMPLETE
+AT-0009.7: RC values good
+AT-0009.7: Changing mode to ALT_HOLD
+AT-0009.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=2.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0009.8: Got mode ALT_HOLD
+AT-0009.8: Yaw to east
+AT-0009.8: RC values good
+AT-0009.8: Waiting for Heading=90.00 with accuracy 5.00
+AT-0009.9: Heading=282.00 (want 90.000000 +- 5.000000)
+AT-0010.0: Heading=308.00 (want 90.000000 +- 5.000000)
+AT-0010.1: Heading=339.00 (want 90.000000 +- 5.000000)
+AT-0010.2: Heading=4.00 (want 90.000000 +- 5.000000)
+AT-0010.3: Heading=35.00 (want 90.000000 +- 5.000000)
+AT-0010.4: Heading=60.00 (want 90.000000 +- 5.000000)
+AT-0010.5: Attained Heading=86.0
+AT-0010.5: RC values good
+AT-0010.5: Fly eastbound away from home
+AT-0010.6: RC values good
+AT-0010.6: Delaying 10.000000 seconds for copter to fly east
+AT-0011.6: RC values good
+AT-0011.7: RC values good
+AT-0011.7: Copter staging 50 meters east of home at 50 meters altitude In mode Alt Hold
+AT-0011.7: set_parameters: ({'BATT_FS_LOW_ACT': 7})
+AT-0011.7: BATT_FS_LOW_ACT want=7.000000 autopilot=None (attempt=1/10)
+AT-0011.7: Requesting (BATT_FS_LOW_ACT)
+AT-0011.7: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=0.000000
+AT-0011.7: BATT_FS_LOW_ACT want=7.000000 autopilot=0.0 (attempt=2/10)
+AT-0011.7: Sending set (BATT_FS_LOW_ACT) to (7.000000) (old=0.000000)
+AT-0011.7: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=7.000000
+AT-0011.7: BATT_FS_LOW_ACT want=7.000000 autopilot=7.0 (attempt=3/10)
+AT-0011.7: BATT_FS_LOW_ACT is now 7.000000
+AT-0011.7: Delaying 10.000000 seconds for vehicle to move away
+AT-0012.7: Changing mode to LOITER
+AT-0012.8: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=5.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0012.8: Got mode LOITER
+AT-0012.8: RC values good
+AT-0012.9: Waiting for groundspeed between (8) and (10)
+AT-0012.9: groundspeed=2.67 (want between 8 and 10)
+AT-0013.0: groundspeed=5.43 (want between 8 and 10)
+AT-0013.7: groundspeed=7.14 (want between 8 and 10)
+AT-0013.7: Attained groundspeed=8.213486671447754
+AT-0013.7: set_parameters: ({'SIM_BATT_VOLTAGE': 11.4})
+AT-0013.8: SIM_BATT_VOLTAGE want=11.400000 autopilot=None (attempt=1/10)
+AT-0013.8: Requesting (SIM_BATT_VOLTAGE)
+AT-0013.8: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.500000
+AT-0013.8: SIM_BATT_VOLTAGE want=11.400000 autopilot=12.5 (attempt=2/10)
+AT-0013.8: Sending set (SIM_BATT_VOLTAGE) to (11.400000) (old=12.500000)
+AT-0013.8: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=11.400000
+AT-0013.8: SIM_BATT_VOLTAGE want=11.400000 autopilot=11.399999618530273 (attempt=3/10)
+AT-0013.8: SIM_BATT_VOLTAGE is now 11.400000
+AT-0013.8: Waiting for text : battery 1 is low
+AT-0014.8: AP: Battery 1 is low 11.05V used 583 mAh
+AT-0014.8: Received expected text: battery 1 is low 11.05v used 583 mah
+AT-0014.8: Waiting for mode BRAKE
+AT-0014.8: AP: Battery Failsafe
+AT-0014.8: Got mode BRAKE
+AT-0014.8: Waiting for groundspeed between (0) and (0.5)
+AT-0014.8: groundspeed=8.46 (want between 0 and 0.5)
+AT-0015.0: groundspeed=3.95 (want between 0 and 0.5)
+AT-0015.1: groundspeed=1.89 (want between 0 and 0.5)
+AT-0015.2: groundspeed=0.55 (want between 0 and 0.5)
+AT-0015.2: Attained groundspeed=0.43794554471969604
+AT-0015.2: BRAKE: time to stop 4.2 s
+AT-0015.3: RC values good
+AT-0015.3: Changing mode to LAND
+AT-0015.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=9.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0015.3: Got mode LAND
+AT-0015.4: Waiting for Altitude=8.00 with accuracy 3.00
+AT-0015.4: Altitude=49.89 (want 8.000000 +- 3.000000)
+AT-0015.5: Altitude=48.83 (want 8.000000 +- 3.000000)
+AT-0015.6: Altitude=46.89 (want 8.000000 +- 3.000000)
+AT-0015.7: Altitude=45.46 (want 8.000000 +- 3.000000)
+AT-0015.8: Altitude=43.43 (want 8.000000 +- 3.000000)
+AT-0015.9: Altitude=41.88 (want 8.000000 +- 3.000000)
+AT-0016.1: Altitude=40.11 (want 8.000000 +- 3.000000)
+AT-0016.2: Altitude=38.60 (want 8.000000 +- 3.000000)
+AT-0016.3: Altitude=36.76 (want 8.000000 +- 3.000000)
+AT-0016.4: Altitude=34.98 (want 8.000000 +- 3.000000)
+AT-0016.5: Altitude=33.23 (want 8.000000 +- 3.000000)
+AT-0016.6: Altitude=31.38 (want 8.000000 +- 3.000000)
+AT-0016.7: Altitude=29.94 (want 8.000000 +- 3.000000)
+AT-0016.8: Altitude=28.10 (want 8.000000 +- 3.000000)
+AT-0017.0: Altitude=26.50 (want 8.000000 +- 3.000000)
+AT-0017.1: Altitude=24.90 (want 8.000000 +- 3.000000)
+AT-0017.2: Altitude=23.24 (want 8.000000 +- 3.000000)
+AT-0017.3: Altitude=21.51 (want 8.000000 +- 3.000000)
+AT-0017.4: Altitude=20.04 (want 8.000000 +- 3.000000)
+AT-0017.5: Altitude=18.14 (want 8.000000 +- 3.000000)
+AT-0017.6: Altitude=16.70 (want 8.000000 +- 3.000000)
+AT-0017.7: Altitude=14.91 (want 8.000000 +- 3.000000)
+AT-0017.8: Altitude=13.15 (want 8.000000 +- 3.000000)
+AT-0017.9: Altitude=11.93 (want 8.000000 +- 3.000000)
+AT-0018.1: Altitude=11.37 (want 8.000000 +- 3.000000)
+AT-0018.1: Attained Altitude=10.95
+AT-0018.1: Waiting for DISARM
+AT-0018.2: Waiting for disarm (0.00s so far of allowed 120.00)
+AT-0018.3: Waiting for disarm (1.40s so far of allowed 120.00)
+AT-0018.4: Waiting for disarm (2.40s so far of allowed 120.00)
+AT-0018.6: Waiting for disarm (4.40s so far of allowed 120.00)
+AT-0018.9: Waiting for disarm (6.40s so far of allowed 120.00)
+AT-0019.1: Waiting for disarm (8.40s so far of allowed 120.00)
+AT-0019.3: Waiting for disarm (10.40s so far of allowed 120.00)
+AT-0019.5: Waiting for disarm (12.40s so far of allowed 120.00)
+AT-0019.7: Waiting for disarm (14.40s so far of allowed 120.00)
+AT-0019.8: Waiting for disarm (16.40s so far of allowed 120.00)
+AT-0019.9: Waiting for disarm (17.40s so far of allowed 120.00)
+AT-0020.1: AP: SIM Hit ground at 0.500877 m/s
+AT-0020.2: Waiting for disarm (19.40s so far of allowed 120.00)
+AT-0020.3: AP: Disarming motors
+AT-0020.4: DISARMED after 20.40 seconds (allowed=120.00)
+AT-0020.4: set_parameters: ({'CC_TYPE': 0.0, 'CC_AXIS_MASK': 0.0, 'RC6_OPTION': 0.0, 'BATT_FS_LOW_ACT': 0.0, 'BATT_FS_CRT_ACT': 0.0, 'BATT_LOW_VOLT': 10.5, 'BATT_CRT_VOLT': 0.0, 'FS_OPTIONS': 16.0, 'SIM_BATT_VOLTAGE': 12.600000381469727})
+AT-0020.4: CC_TYPE want=0.000000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (CC_TYPE)
+AT-0020.4: CC_AXIS_MASK want=0.000000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (CC_AXIS_MASK)
+AT-0020.4: RC6_OPTION want=0.000000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (RC6_OPTION)
+AT-0020.4: BATT_FS_LOW_ACT want=0.000000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (BATT_FS_LOW_ACT)
+AT-0020.4: BATT_FS_CRT_ACT want=0.000000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (BATT_FS_CRT_ACT)
+AT-0020.4: BATT_LOW_VOLT want=10.500000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (BATT_LOW_VOLT)
+AT-0020.4: BATT_CRT_VOLT want=0.000000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (BATT_CRT_VOLT)
+AT-0020.4: FS_OPTIONS want=16.000000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (FS_OPTIONS)
+AT-0020.4: SIM_BATT_VOLTAGE want=12.600000 autopilot=None (attempt=1/90)
+AT-0020.4: Requesting (SIM_BATT_VOLTAGE)
+AT-0020.5: Received wanted PARAM_VALUE CC_TYPE=3.000000
+AT-0020.5: Received wanted PARAM_VALUE CC_AXIS_MASK=7.000000
+AT-0020.5: Received wanted PARAM_VALUE RC6_OPTION=109.000000
+AT-0020.5: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=7.000000
+AT-0020.5: Received wanted PARAM_VALUE BATT_FS_CRT_ACT=0.000000
+AT-0020.5: Received wanted PARAM_VALUE BATT_LOW_VOLT=11.500000
+AT-0020.5: Received wanted PARAM_VALUE BATT_CRT_VOLT=10.100000
+AT-0020.5: Received wanted PARAM_VALUE FS_OPTIONS=0.000000
+AT-0020.5: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=11.400000
+AT-0020.5: CC_TYPE want=0.000000 autopilot=3.0 (attempt=2/90)
+AT-0020.5: Sending set (CC_TYPE) to (0.000000) (old=3.000000)
+AT-0020.5: CC_AXIS_MASK want=0.000000 autopilot=7.0 (attempt=2/90)
+AT-0020.5: Sending set (CC_AXIS_MASK) to (0.000000) (old=7.000000)
+AT-0020.5: RC6_OPTION want=0.000000 autopilot=109.0 (attempt=2/90)
+AT-0020.5: Sending set (RC6_OPTION) to (0.000000) (old=109.000000)
+AT-0020.5: BATT_FS_LOW_ACT want=0.000000 autopilot=7.0 (attempt=2/90)
+AT-0020.5: Sending set (BATT_FS_LOW_ACT) to (0.000000) (old=7.000000)
+AT-0020.5: BATT_FS_CRT_ACT want=0.000000 autopilot=0.0 (attempt=2/90)
+AT-0020.5: BATT_FS_CRT_ACT is now 0.000000
+AT-0020.5: BATT_LOW_VOLT want=10.500000 autopilot=11.5 (attempt=2/90)
+AT-0020.5: Sending set (BATT_LOW_VOLT) to (10.500000) (old=11.500000)
+AT-0020.5: BATT_CRT_VOLT want=0.000000 autopilot=10.100000381469727 (attempt=2/90)
+AT-0020.5: Sending set (BATT_CRT_VOLT) to (0.000000) (old=10.100000)
+AT-0020.5: FS_OPTIONS want=16.000000 autopilot=0.0 (attempt=2/90)
+AT-0020.5: Sending set (FS_OPTIONS) to (16.000000) (old=0.000000)
+AT-0020.5: SIM_BATT_VOLTAGE want=12.600000 autopilot=11.399999618530273 (attempt=2/90)
+AT-0020.5: Sending set (SIM_BATT_VOLTAGE) to (12.600000) (old=11.400000)
+AT-0020.5: Received wanted PARAM_VALUE CC_TYPE=0.000000
+AT-0020.5: Received wanted PARAM_VALUE CC_AXIS_MASK=0.000000
+AT-0020.5: Received wanted PARAM_VALUE RC6_OPTION=0.000000
+AT-0020.5: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=0.000000
+AT-0020.5: Received wanted PARAM_VALUE BATT_LOW_VOLT=10.500000
+AT-0020.5: Received wanted PARAM_VALUE BATT_CRT_VOLT=0.000000
+AT-0020.5: Received wanted PARAM_VALUE FS_OPTIONS=16.000000
+AT-0020.5: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.600000
+AT-0020.5: AP: PreArm: Battery failsafe
+AT-0020.5: CC_TYPE want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0020.5: CC_TYPE is now 0.000000
+AT-0020.5: CC_AXIS_MASK want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0020.5: CC_AXIS_MASK is now 0.000000
+AT-0020.5: RC6_OPTION want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0020.5: RC6_OPTION is now 0.000000
+AT-0020.5: BATT_FS_LOW_ACT want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0020.5: BATT_FS_LOW_ACT is now 0.000000
+AT-0020.5: BATT_LOW_VOLT want=10.500000 autopilot=10.5 (attempt=3/90)
+AT-0020.5: BATT_LOW_VOLT is now 10.500000
+AT-0020.5: BATT_CRT_VOLT want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0020.5: BATT_CRT_VOLT is now 0.000000
+AT-0020.5: FS_OPTIONS want=16.000000 autopilot=16.0 (attempt=3/90)
+AT-0020.5: FS_OPTIONS is now 16.000000
+AT-0020.5: SIM_BATT_VOLTAGE want=12.600000 autopilot=12.600000381469727 (attempt=3/90)
+AT-0020.5: SIM_BATT_VOLTAGE is now 12.600000
+AT-0020.6: Doing implicit context-pop reboot
+AT-0020.6: Drained 0 messages from mav (0.000000/s)
+AT-0020.6: Rebooting SITL
+AT-0020.6: Sending param_request_read for (STAT_RESET)
+AT-0020.6: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1428, param_index : 65535}
+AT-0020.6: Sending param_request_read for (STAT_BOOTCNT)
+AT-0020.6: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 3.0, param_type : 4, param_count : 1428, param_index : 65535}
+AT-0020.6: Sending reboot command
+AT-0020.6: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0020.6: Sending param_request_read for (STAT_BOOTCNT)
+AT-0020.6: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+AT-0020.7: AP: RCInput: decoding UDP (Pulses)
+AT-0020.7: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : ESC_CALIBRATION, param_value : 0.0, param_type : 2, param_count : 1428, param_index : 65535}
+AT-0020.7: (ESC_CALIBRATION) != (STAT_BOOTCNT)
+AT-0020.7: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : COMPASS_EXTERNAL, param_value : 1.0, param_type : 2, param_count : 1428, param_index : 65535}
+AT-0020.7: (COMPASS_EXTERNAL) != (STAT_BOOTCNT)
+AT-0020.7: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : COMPASS_DEV_ID, param_value : 97539.0, param_type : 6, param_count : 1428, param_index : 65535}
+AT-0020.7: (COMPASS_DEV_ID) != (STAT_BOOTCNT)
+AT-0020.7: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : COMPASS_DEV_ID2, param_value : 131874.0, param_type : 6, param_count : 1428, param_index : 65535}
+AT-0020.7: (COMPASS_DEV_ID2) != (STAT_BOOTCNT)
+AT-0020.7: Sending param_request_read for (STAT_BOOTCNT)
+AT-0020.7: AP: Calibrating barometer
+AT-0020.7: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 4.0, param_type : 4, param_count : 1428, param_index : 65535}
+AT-0020.7: current=4.0 required=4
+AT-0020.7: Doing timesync roundtrip
+AT-0020.8: Received: TIMESYNC {tc1 : 1069663000, ts1 : 157250}
+AT-0020.8: Received TIMESYNC response after 0.000033s
+AT-0020.8: Calling initialise-after-reboot
+AT-0020.8: Drained 0 messages from mav (0.000000/s)
+AT-0020.8: AP: Barometer 1 calibration complete
+AT-0020.8: AP: Barometer 2 calibration complete
+AT-0020.8: Doing timesync roundtrip
+AT-0020.9: Received: TIMESYNC {tc1 : 2084257000, ts1 : 158250}
+AT-0020.9: Received TIMESYNC response after 0.000111s
+AT-0020.9: AP: ArduPilot Ready
+AT-0020.9: AP: RC7: SaveWaypoint MIDDLE
+AT-0021.0: Reboot complete
+AT-0021.0: set_parameters: ({})
+AT-0021.0: Sending COMMAND_LONG to (1,1) (MAV_CMD_REQUEST_MESSAGE=512) (p1=164.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0021.0: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: Location(lat=-35.3629380 lng=149.1650850 no-alt) start-loc: Location(lat=-35.3629380 lng=149.1650850 alt=584.08m-ABSOLUTE))
+AT-0021.0: RC values good
+AT-0021.0: -
+AT-0021.0: ---------- cc_scenario_battery_brake_land with STA  ----------
+AT-0021.0: -
+AT-0021.0: set_parameters: ({'CC_TYPE': 3, 'CC_AXIS_MASK': 7, 'RC6_OPTION': 109})
+AT-0021.0: CC_TYPE want=3.000000 autopilot=None (attempt=1/30)
+AT-0021.0: Requesting (CC_TYPE)
+AT-0021.0: CC_AXIS_MASK want=7.000000 autopilot=None (attempt=1/30)
+AT-0021.0: Requesting (CC_AXIS_MASK)
+AT-0021.0: RC6_OPTION want=109.000000 autopilot=None (attempt=1/30)
+AT-0021.0: Requesting (RC6_OPTION)
+AT-0021.1: Received wanted PARAM_VALUE CC_TYPE=0.000000
+AT-0021.1: Received wanted PARAM_VALUE CC_AXIS_MASK=0.000000
+AT-0021.1: Received wanted PARAM_VALUE RC6_OPTION=0.000000
+AT-0021.1: CC_TYPE want=3.000000 autopilot=0.0 (attempt=2/30)
+AT-0021.1: Sending set (CC_TYPE) to (3.000000) (old=0.000000)
+AT-0021.1: CC_AXIS_MASK want=7.000000 autopilot=0.0 (attempt=2/30)
+AT-0021.1: Sending set (CC_AXIS_MASK) to (7.000000) (old=0.000000)
+AT-0021.1: RC6_OPTION want=109.000000 autopilot=0.0 (attempt=2/30)
+AT-0021.1: Sending set (RC6_OPTION) to (109.000000) (old=0.000000)
+AT-0021.1: Received wanted PARAM_VALUE CC_TYPE=3.000000
+AT-0021.1: Received wanted PARAM_VALUE CC_AXIS_MASK=7.000000
+AT-0021.1: Received wanted PARAM_VALUE RC6_OPTION=109.000000
+AT-0021.1: AP: Reboot to enable selected custom controller
+AT-0021.1: AP: EKF3 IMU0 initialised
+AT-0021.1: AP: EKF3 IMU1 initialised
+AT-0021.1: AP: AHRS: EKF3 active
+AT-0021.1: CC_TYPE want=3.000000 autopilot=3.0 (attempt=3/30)
+AT-0021.1: CC_TYPE is now 3.000000
+AT-0021.1: CC_AXIS_MASK want=7.000000 autopilot=7.0 (attempt=3/30)
+AT-0021.1: CC_AXIS_MASK is now 7.000000
+AT-0021.1: RC6_OPTION want=109.000000 autopilot=109.0 (attempt=3/30)
+AT-0021.1: RC6_OPTION is now 109.000000
+AT-0021.1: RC values good
+AT-0021.1: Drained 12 messages from mav (16251.742977/s)
+AT-0021.2: Rebooting SITL
+AT-0021.2: Sending param_request_read for (STAT_RESET)
+AT-0021.2: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1430, param_index : 65535}
+AT-0021.2: Sending param_request_read for (STAT_BOOTCNT)
+AT-0021.2: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 4.0, param_type : 4, param_count : 1430, param_index : 65535}
+AT-0021.2: Sending reboot command
+AT-0021.2: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0021.2: Sending param_request_read for (STAT_BOOTCNT)
+AT-0021.2: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+AT-0021.3: AP: Reboot to enable selected custom controller
+AT-0021.3: get_parameter(STAT_BOOTCNT): None
+AT-0021.3: Sending param_request_read for (STAT_BOOTCNT)
+AT-0021.3: AP: RCInput: decoding UDP (Pulses)
+AT-0021.3: AP: Calibrating barometer
+AT-0021.3: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 5.0, param_type : 4, param_count : 1430, param_index : 65535}
+AT-0021.3: current=5.0 required=5
+AT-0021.3: Doing timesync roundtrip
+AT-0021.3: Received: TIMESYNC {tc1 : 866411000, ts1 : 161250}
+AT-0021.3: Received TIMESYNC response after 0.000062s
+AT-0021.3: Calling initialise-after-reboot
+AT-0021.3: Drained 0 messages from mav (0.000000/s)
+AT-0021.3: Doing timesync roundtrip
+AT-0021.3: Received: TIMESYNC {tc1 : 1020516000, ts1 : 162250}
+AT-0021.3: Received TIMESYNC response after 0.000039s
+AT-0021.4: AP: Barometer 1 calibration complete
+AT-0021.4: AP: Barometer 2 calibration complete
+AT-0021.5: AP: ArduPilot Ready
+AT-0021.5: AP: Custom controller is OFF
+AT-0021.5: AP: RC7: SaveWaypoint MIDDLE
+AT-0021.5: Reboot complete
+AT-0021.5: set_parameters: ({})
+AT-0021.5: Sending COMMAND_LONG to (1,1) (MAV_CMD_REQUEST_MESSAGE=512) (p1=164.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0021.5: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: Location(lat=-35.3629380 lng=149.1650850 no-alt) start-loc: Location(lat=-35.3629380 lng=149.1650850 alt=584.08m-ABSOLUTE))
+AT-0021.5: Sending param_request_read for (CC_TYPE)
+AT-0021.6: get_parameter(CC_TYPE): PARAM_VALUE {param_id : CC_TYPE, param_value : 3.0, param_type : 2, param_count : 1442, param_index : 65535}
+AT-0021.6: RC values good
+AT-0021.6: Waiting for text : custom controller is on
+AT-0021.6: AP: Custom controller is ON
+AT-0021.6: Received expected text: custom controller is on
+AT-0021.6: Sending param_request_read for (ATC_ANGLE_MAX)
+AT-0021.6: get_parameter(ATC_ANGLE_MAX): PARAM_VALUE {param_id : ATC_ANGLE_MAX, param_value : 30.0, param_type : 9, param_count : 1442, param_index : 65535}
+AT-0021.7: Waiting for ready to arm
+AT-0021.7: AP: EKF3 IMU0 initialised
+AT-0021.7: AP: EKF3 IMU1 initialised
+AT-0021.7: AP: AHRS: EKF3 active
+AT-0021.7: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0021.7: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1442, param_index : 65535}
+AT-0021.7: Waiting for EKF value 831
+AT-0021.7: Want=831 got=1024 errors=1024
+AT-0021.8: AP: EKF3 IMU1 tilt alignment complete
+AT-0021.8: AP: EKF3 IMU0 tilt alignment complete
+AT-0021.8: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0021.8: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0021.8: Want=831 got=167 errors=128
+AT-0021.9: Want=831 got=167 errors=128
+AT-0022.1: Want=831 got=167 errors=128
+AT-0022.2: Want=831 got=167 errors=128
+AT-0022.2: AP: GPS 1: probing for u-blox at 230400 baud
+AT-0022.2: AP: GPS 1: detected u-blox
+AT-0022.3: Want=831 got=167 errors=128
+AT-0022.7: Want=831 got=167 errors=128
+AT-0022.8: Want=831 got=167 errors=128
+AT-0022.8: Want=831 got=167 errors=128
+AT-0023.0: Want=831 got=167 errors=128
+AT-0023.1: Want=831 got=167 errors=128
+AT-0023.2: Want=831 got=167 errors=128
+AT-0023.3: Want=831 got=167 errors=128
+AT-0023.4: AP: EKF3 IMU1 origin set
+AT-0023.4: AP: Field Elevation Set: 584m
+AT-0023.4: AP: EKF3 IMU0 origin set
+AT-0023.5: Want=831 got=167 errors=128
+AT-0023.6: Want=831 got=167 errors=128
+AT-0023.7: Want=831 got=167 errors=128
+AT-0023.8: Want=831 got=167 errors=128
+AT-0023.9: Want=831 got=167 errors=128
+AT-0024.0: Want=831 got=167 errors=128
+AT-0024.2: Want=831 got=167 errors=128
+AT-0024.3: Want=831 got=167 errors=128
+AT-0024.4: Want=831 got=167 errors=128
+AT-0024.5: Want=831 got=167 errors=128
+AT-0024.6: Want=831 got=167 errors=128
+AT-0024.8: Want=831 got=167 errors=128
+AT-0024.9: Want=831 got=167 errors=128
+AT-0025.0: Want=831 got=167 errors=128
+AT-0025.1: Want=831 got=167 errors=128
+AT-0025.2: Want=831 got=167 errors=128
+AT-0025.4: Want=831 got=167 errors=128
+AT-0025.5: Want=831 got=167 errors=128
+AT-0025.5: AP: EKF3 IMU0 is using GPS
+AT-0025.5: AP: EKF3 IMU1 is using GPS
+AT-0025.6: EKF Flags OK
+AT-0025.6: Waiting for GPS health
+AT-0025.6: GPS healthy after 0.000000/30.000000 seconds
+AT-0025.7: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 42532147})
+AT-0025.7: Doing timesync roundtrip
+AT-0025.7: Received: TIMESYNC {tc1 : 42708001000, ts1 : 163250}
+AT-0025.7: Received TIMESYNC response after 0.000000s
+AT-0025.7: Took 38 seconds to become armable
+AT-0025.7: Configure battery failsafe parameters
+AT-0025.7: set_parameters: ({'BATT_LOW_VOLT': 11.5, 'BATT_CRT_VOLT': 10.1, 'BATT_FS_LOW_ACT': 0, 'BATT_FS_CRT_ACT': 0, 'FS_OPTIONS': 0, 'SIM_BATT_VOLTAGE': 12.5})
+AT-0025.7: BATT_LOW_VOLT want=11.500000 autopilot=None (attempt=1/60)
+AT-0025.7: Requesting (BATT_LOW_VOLT)
+AT-0025.7: BATT_CRT_VOLT want=10.100000 autopilot=None (attempt=1/60)
+AT-0025.7: Requesting (BATT_CRT_VOLT)
+AT-0025.7: BATT_FS_LOW_ACT want=0.000000 autopilot=None (attempt=1/60)
+AT-0025.7: Requesting (BATT_FS_LOW_ACT)
+AT-0025.7: BATT_FS_CRT_ACT want=0.000000 autopilot=None (attempt=1/60)
+AT-0025.7: Requesting (BATT_FS_CRT_ACT)
+AT-0025.7: FS_OPTIONS want=0.000000 autopilot=None (attempt=1/60)
+AT-0025.7: Requesting (FS_OPTIONS)
+AT-0025.7: SIM_BATT_VOLTAGE want=12.500000 autopilot=None (attempt=1/60)
+AT-0025.7: Requesting (SIM_BATT_VOLTAGE)
+AT-0025.8: Received wanted PARAM_VALUE BATT_LOW_VOLT=10.500000
+AT-0025.8: Received wanted PARAM_VALUE BATT_CRT_VOLT=0.000000
+AT-0025.8: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=0.000000
+AT-0025.8: Received wanted PARAM_VALUE BATT_FS_CRT_ACT=0.000000
+AT-0025.8: Received wanted PARAM_VALUE FS_OPTIONS=16.000000
+AT-0025.8: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.600000
+AT-0025.8: BATT_LOW_VOLT want=11.500000 autopilot=10.5 (attempt=2/60)
+AT-0025.8: Sending set (BATT_LOW_VOLT) to (11.500000) (old=10.500000)
+AT-0025.8: BATT_CRT_VOLT want=10.100000 autopilot=0.0 (attempt=2/60)
+AT-0025.8: Sending set (BATT_CRT_VOLT) to (10.100000) (old=0.000000)
+AT-0025.8: BATT_FS_LOW_ACT want=0.000000 autopilot=0.0 (attempt=2/60)
+AT-0025.8: BATT_FS_LOW_ACT is now 0.000000
+AT-0025.8: BATT_FS_CRT_ACT want=0.000000 autopilot=0.0 (attempt=2/60)
+AT-0025.8: BATT_FS_CRT_ACT is now 0.000000
+AT-0025.8: FS_OPTIONS want=0.000000 autopilot=16.0 (attempt=2/60)
+AT-0025.8: Sending set (FS_OPTIONS) to (0.000000) (old=16.000000)
+AT-0025.8: SIM_BATT_VOLTAGE want=12.500000 autopilot=12.600000381469727 (attempt=2/60)
+AT-0025.8: Sending set (SIM_BATT_VOLTAGE) to (12.500000) (old=12.600000)
+AT-0026.0: Received wanted PARAM_VALUE BATT_LOW_VOLT=11.500000
+AT-0026.0: Received wanted PARAM_VALUE BATT_CRT_VOLT=10.100000
+AT-0026.0: Received wanted PARAM_VALUE FS_OPTIONS=0.000000
+AT-0026.0: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.500000
+AT-0026.0: BATT_LOW_VOLT want=11.500000 autopilot=11.5 (attempt=3/60)
+AT-0026.0: BATT_LOW_VOLT is now 11.500000
+AT-0026.0: BATT_CRT_VOLT want=10.100000 autopilot=10.100000381469727 (attempt=3/60)
+AT-0026.0: BATT_CRT_VOLT is now 10.100000
+AT-0026.0: FS_OPTIONS want=0.000000 autopilot=0.0 (attempt=3/60)
+AT-0026.0: FS_OPTIONS is now 0.000000
+AT-0026.0: SIM_BATT_VOLTAGE want=12.500000 autopilot=12.5 (attempt=3/60)
+AT-0026.0: SIM_BATT_VOLTAGE is now 12.500000
+AT-0026.0: Centering sticks
+AT-0026.1: RC values good
+AT-0026.1: TAKEOFF
+AT-0026.1: Changing mode to GUIDED
+AT-0026.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=4.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0026.1: Got mode GUIDED
+AT-0026.1: Drained 0 messages from mav (0.000000/s)
+AT-0026.1: Waiting for ready to arm
+AT-0026.1: Sending param_request_read for (AHRS_EKF_TYPE)
+AT-0026.2: get_parameter(AHRS_EKF_TYPE): PARAM_VALUE {param_id : AHRS_EKF_TYPE, param_value : 3.0, param_type : 2, param_count : 1442, param_index : 65535}
+AT-0026.2: Waiting for EKF value 831
+AT-0026.2: Want=831 got=831 errors=0
+AT-0026.2: EKF Flags OK
+AT-0026.2: Waiting for GPS health
+AT-0026.2: GPS healthy after 0.000000/30.000000 seconds
+AT-0026.2: Polled home position (HOME_POSITION {latitude : -353629380, longitude : 1491650850, altitude : 584090, x : 0.0, y : 0.0, z : -0.0, q : [nan, nan, nan, nan], approach_x : 0.0, approach_y : 0.0, approach_z : 0.0, time_usec : 47371877})
+AT-0026.2: Doing timesync roundtrip
+AT-0026.3: Received: TIMESYNC {tc1 : 47566890000, ts1 : 166250}
+AT-0026.3: Received TIMESYNC response after 0.000000s
+AT-0026.3: Took 2 seconds to become armable
+AT-0026.3: Arm motors with MAVLink cmd
+AT-0026.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_COMPONENT_ARM_DISARM=400) (p1=1.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0026.3: ACK received: COMMAND_ACK {command : 400, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0026.4: AP: Arming motors
+AT-0026.4: Motors ARMED
+AT-0026.4: Sending COMMAND_LONG to (1,1) (MAV_CMD_NAV_TAKEOFF=22) (p1=0.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=50.000000)
+AT-0026.4: ACK received: COMMAND_ACK {command : 22, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250} (0.000000s)
+AT-0026.4: Waiting for Altitude=52.00 with accuracy 3.00
+AT-0026.5: Altitude=0.00 (want 52.000000 +- 3.000000)
+AT-0026.6: Altitude=0.00 (want 52.000000 +- 3.000000)
+AT-0026.7: Altitude=0.10 (want 52.000000 +- 3.000000)
+AT-0026.9: Altitude=1.72 (want 52.000000 +- 3.000000)
+AT-0026.9: AP: EKF3 IMU1 MAG0 in-flight yaw alignment complete
+AT-0026.9: AP: EKF3 IMU0 MAG0 in-flight yaw alignment complete
+AT-0027.0: Altitude=4.38 (want 52.000000 +- 3.000000)
+AT-0027.1: Altitude=7.13 (want 52.000000 +- 3.000000)
+AT-0027.2: Altitude=10.05 (want 52.000000 +- 3.000000)
+AT-0027.4: Altitude=14.18 (want 52.000000 +- 3.000000)
+AT-0027.5: Altitude=17.21 (want 52.000000 +- 3.000000)
+AT-0027.6: Altitude=20.03 (want 52.000000 +- 3.000000)
+AT-0027.7: Altitude=23.09 (want 52.000000 +- 3.000000)
+AT-0027.8: Altitude=26.15 (want 52.000000 +- 3.000000)
+AT-0028.0: Altitude=29.25 (want 52.000000 +- 3.000000)
+AT-0028.1: Altitude=32.06 (want 52.000000 +- 3.000000)
+AT-0028.2: Altitude=35.19 (want 52.000000 +- 3.000000)
+AT-0028.3: Altitude=38.04 (want 52.000000 +- 3.000000)
+AT-0028.5: Altitude=41.04 (want 52.000000 +- 3.000000)
+AT-0028.6: Altitude=44.26 (want 52.000000 +- 3.000000)
+AT-0028.7: Altitude=47.47 (want 52.000000 +- 3.000000)
+AT-0028.8: Attained Altitude=49.073
+AT-0028.8: Waiting for Altitude=50024.50 with accuracy 49975.50
+AT-0028.8: Altitude=49.57 (got 50024.500000 +- 49975.500000)
+AT-0028.8: Attained Altitude=49.57
+AT-0028.8: TAKEOFF COMPLETE
+AT-0028.9: RC values good
+AT-0028.9: Changing mode to ALT_HOLD
+AT-0028.9: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=2.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0028.9: Got mode ALT_HOLD
+AT-0028.9: Yaw to east
+AT-0029.0: RC values good
+AT-0029.0: Waiting for Heading=90.00 with accuracy 5.00
+AT-0029.0: Heading=288.00 (want 90.000000 +- 5.000000)
+AT-0029.2: Heading=318.00 (want 90.000000 +- 5.000000)
+AT-0029.3: Heading=349.00 (want 90.000000 +- 5.000000)
+AT-0029.5: Heading=19.00 (want 90.000000 +- 5.000000)
+AT-0029.8: Heading=49.00 (want 90.000000 +- 5.000000)
+AT-0029.9: Heading=80.00 (want 90.000000 +- 5.000000)
+AT-0029.9: Attained Heading=85.0
+AT-0030.0: RC values good
+AT-0030.0: Fly eastbound away from home
+AT-0030.0: RC values good
+AT-0030.0: Delaying 10.000000 seconds for copter to fly east
+AT-0031.1: RC values good
+AT-0031.2: RC values good
+AT-0031.2: Copter staging 50 meters east of home at 50 meters altitude In mode Alt Hold
+AT-0031.2: set_parameters: ({'BATT_FS_LOW_ACT': 7})
+AT-0031.2: BATT_FS_LOW_ACT want=7.000000 autopilot=None (attempt=1/10)
+AT-0031.2: Requesting (BATT_FS_LOW_ACT)
+AT-0031.2: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=0.000000
+AT-0031.2: BATT_FS_LOW_ACT want=7.000000 autopilot=0.0 (attempt=2/10)
+AT-0031.2: Sending set (BATT_FS_LOW_ACT) to (7.000000) (old=0.000000)
+AT-0031.2: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=7.000000
+AT-0031.3: BATT_FS_LOW_ACT want=7.000000 autopilot=7.0 (attempt=3/10)
+AT-0031.3: BATT_FS_LOW_ACT is now 7.000000
+AT-0031.3: Delaying 10.000000 seconds for vehicle to move away
+AT-0032.3: Changing mode to LOITER
+AT-0032.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=5.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0032.4: Got mode LOITER
+AT-0032.4: RC values good
+AT-0032.4: Waiting for groundspeed between (8) and (10)
+AT-0032.4: groundspeed=1.42 (want between 8 and 10)
+AT-0032.6: groundspeed=4.56 (want between 8 and 10)
+AT-0032.7: groundspeed=6.79 (want between 8 and 10)
+AT-0032.8: Attained groundspeed=8.194220542907715
+AT-0032.8: set_parameters: ({'SIM_BATT_VOLTAGE': 11.4})
+AT-0032.8: SIM_BATT_VOLTAGE want=11.400000 autopilot=None (attempt=1/10)
+AT-0032.8: Requesting (SIM_BATT_VOLTAGE)
+AT-0032.8: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.500000
+AT-0032.8: SIM_BATT_VOLTAGE want=11.400000 autopilot=12.5 (attempt=2/10)
+AT-0032.8: Sending set (SIM_BATT_VOLTAGE) to (11.400000) (old=12.500000)
+AT-0032.8: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=11.400000
+AT-0032.8: SIM_BATT_VOLTAGE want=11.400000 autopilot=11.399999618530273 (attempt=3/10)
+AT-0032.8: SIM_BATT_VOLTAGE is now 11.400000
+AT-0032.9: Waiting for text : battery 1 is low
+AT-0033.8: AP: Battery 1 is low 11.05V used 587 mAh
+AT-0033.8: Received expected text: battery 1 is low 11.05v used 587 mah
+AT-0033.8: Waiting for mode BRAKE
+AT-0033.8: AP: Battery Failsafe
+AT-0033.9: Got mode BRAKE
+AT-0033.9: Waiting for groundspeed between (0) and (0.5)
+AT-0033.9: groundspeed=8.54 (want between 0 and 0.5)
+AT-0034.1: groundspeed=4.05 (want between 0 and 0.5)
+AT-0034.2: groundspeed=1.61 (want between 0 and 0.5)
+AT-0034.3: groundspeed=0.44 (got between 0 and 0.5)
+AT-0034.3: Attained groundspeed=0.43745121359825134
+AT-0034.3: BRAKE: time to stop 4.2 s
+AT-0034.4: RC values good
+AT-0034.4: Changing mode to LAND
+AT-0034.4: Sending COMMAND_LONG to (1,1) (MAV_CMD_DO_SET_MODE=176) (p1=1.000000 p2=9.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0034.5: Got mode LAND
+AT-0034.5: Waiting for Altitude=8.00 with accuracy 3.00
+AT-0034.5: Altitude=49.27 (want 8.000000 +- 3.000000)
+AT-0034.8: Altitude=47.42 (want 8.000000 +- 3.000000)
+AT-0034.9: Altitude=45.86 (want 8.000000 +- 3.000000)
+AT-0035.0: Altitude=44.17 (want 8.000000 +- 3.000000)
+AT-0035.1: Altitude=42.20 (want 8.000000 +- 3.000000)
+AT-0035.2: Altitude=40.53 (want 8.000000 +- 3.000000)
+AT-0035.3: Altitude=38.62 (want 8.000000 +- 3.000000)
+AT-0035.4: Altitude=36.93 (want 8.000000 +- 3.000000)
+AT-0035.6: Altitude=35.15 (want 8.000000 +- 3.000000)
+AT-0035.7: Altitude=33.28 (want 8.000000 +- 3.000000)
+AT-0035.8: Altitude=31.56 (want 8.000000 +- 3.000000)
+AT-0035.9: Altitude=29.71 (want 8.000000 +- 3.000000)
+AT-0036.0: Altitude=27.94 (want 8.000000 +- 3.000000)
+AT-0036.2: Altitude=26.16 (want 8.000000 +- 3.000000)
+AT-0036.3: Altitude=23.95 (want 8.000000 +- 3.000000)
+AT-0036.4: Altitude=22.28 (want 8.000000 +- 3.000000)
+AT-0036.6: Altitude=20.37 (want 8.000000 +- 3.000000)
+AT-0036.7: Altitude=18.74 (want 8.000000 +- 3.000000)
+AT-0036.8: Altitude=16.89 (want 8.000000 +- 3.000000)
+AT-0036.9: Altitude=15.04 (want 8.000000 +- 3.000000)
+AT-0037.0: Altitude=13.24 (want 8.000000 +- 3.000000)
+AT-0037.2: Altitude=11.72 (want 8.000000 +- 3.000000)
+AT-0037.3: Altitude=11.08 (want 8.000000 +- 3.000000)
+AT-0037.3: Attained Altitude=10.918
+AT-0037.3: Waiting for DISARM
+AT-0037.3: Waiting for disarm (0.00s so far of allowed 120.00)
+AT-0037.5: Waiting for disarm (1.40s so far of allowed 120.00)
+AT-0037.7: Waiting for disarm (3.40s so far of allowed 120.00)
+AT-0037.9: Waiting for disarm (5.40s so far of allowed 120.00)
+AT-0038.1: Waiting for disarm (7.40s so far of allowed 120.00)
+AT-0038.3: Waiting for disarm (9.40s so far of allowed 120.00)
+AT-0038.5: Waiting for disarm (11.40s so far of allowed 120.00)
+AT-0038.7: Waiting for disarm (13.40s so far of allowed 120.00)
+AT-0038.9: Waiting for disarm (15.40s so far of allowed 120.00)
+AT-0039.1: Waiting for disarm (17.40s so far of allowed 120.00)
+AT-0039.3: AP: SIM Hit ground at 0.499676 m/s
+AT-0039.3: Waiting for disarm (19.40s so far of allowed 120.00)
+AT-0039.5: AP: Disarming motors
+AT-0039.5: DISARMED after 20.40 seconds (allowed=120.00)
+AT-0039.5: set_parameters: ({'CC_TYPE': 0.0, 'CC_AXIS_MASK': 0.0, 'RC6_OPTION': 0.0, 'BATT_FS_LOW_ACT': 0.0, 'BATT_FS_CRT_ACT': 0.0, 'BATT_LOW_VOLT': 10.5, 'BATT_CRT_VOLT': 0.0, 'FS_OPTIONS': 16.0, 'SIM_BATT_VOLTAGE': 12.600000381469727})
+AT-0039.5: CC_TYPE want=0.000000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (CC_TYPE)
+AT-0039.5: CC_AXIS_MASK want=0.000000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (CC_AXIS_MASK)
+AT-0039.5: RC6_OPTION want=0.000000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (RC6_OPTION)
+AT-0039.5: BATT_FS_LOW_ACT want=0.000000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (BATT_FS_LOW_ACT)
+AT-0039.5: BATT_FS_CRT_ACT want=0.000000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (BATT_FS_CRT_ACT)
+AT-0039.5: BATT_LOW_VOLT want=10.500000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (BATT_LOW_VOLT)
+AT-0039.5: BATT_CRT_VOLT want=0.000000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (BATT_CRT_VOLT)
+AT-0039.5: FS_OPTIONS want=16.000000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (FS_OPTIONS)
+AT-0039.5: SIM_BATT_VOLTAGE want=12.600000 autopilot=None (attempt=1/90)
+AT-0039.5: Requesting (SIM_BATT_VOLTAGE)
+AT-0039.6: Received wanted PARAM_VALUE CC_TYPE=3.000000
+AT-0039.6: Received wanted PARAM_VALUE CC_AXIS_MASK=7.000000
+AT-0039.6: Received wanted PARAM_VALUE RC6_OPTION=109.000000
+AT-0039.6: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=7.000000
+AT-0039.6: Received wanted PARAM_VALUE BATT_FS_CRT_ACT=0.000000
+AT-0039.6: Received wanted PARAM_VALUE BATT_LOW_VOLT=11.500000
+AT-0039.6: Received wanted PARAM_VALUE BATT_CRT_VOLT=10.100000
+AT-0039.6: Received wanted PARAM_VALUE FS_OPTIONS=0.000000
+AT-0039.6: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=11.400000
+AT-0039.6: CC_TYPE want=0.000000 autopilot=3.0 (attempt=2/90)
+AT-0039.6: Sending set (CC_TYPE) to (0.000000) (old=3.000000)
+AT-0039.6: CC_AXIS_MASK want=0.000000 autopilot=7.0 (attempt=2/90)
+AT-0039.6: Sending set (CC_AXIS_MASK) to (0.000000) (old=7.000000)
+AT-0039.6: RC6_OPTION want=0.000000 autopilot=109.0 (attempt=2/90)
+AT-0039.6: Sending set (RC6_OPTION) to (0.000000) (old=109.000000)
+AT-0039.6: BATT_FS_LOW_ACT want=0.000000 autopilot=7.0 (attempt=2/90)
+AT-0039.6: Sending set (BATT_FS_LOW_ACT) to (0.000000) (old=7.000000)
+AT-0039.6: BATT_FS_CRT_ACT want=0.000000 autopilot=0.0 (attempt=2/90)
+AT-0039.6: BATT_FS_CRT_ACT is now 0.000000
+AT-0039.6: BATT_LOW_VOLT want=10.500000 autopilot=11.5 (attempt=2/90)
+AT-0039.6: Sending set (BATT_LOW_VOLT) to (10.500000) (old=11.500000)
+AT-0039.6: BATT_CRT_VOLT want=0.000000 autopilot=10.100000381469727 (attempt=2/90)
+AT-0039.6: Sending set (BATT_CRT_VOLT) to (0.000000) (old=10.100000)
+AT-0039.6: FS_OPTIONS want=16.000000 autopilot=0.0 (attempt=2/90)
+AT-0039.6: Sending set (FS_OPTIONS) to (16.000000) (old=0.000000)
+AT-0039.6: SIM_BATT_VOLTAGE want=12.600000 autopilot=11.399999618530273 (attempt=2/90)
+AT-0039.6: Sending set (SIM_BATT_VOLTAGE) to (12.600000) (old=11.400000)
+AT-0039.6: Received wanted PARAM_VALUE CC_TYPE=0.000000
+AT-0039.6: Received wanted PARAM_VALUE CC_AXIS_MASK=0.000000
+AT-0039.6: Received wanted PARAM_VALUE RC6_OPTION=0.000000
+AT-0039.6: Received wanted PARAM_VALUE BATT_FS_LOW_ACT=0.000000
+AT-0039.6: Received wanted PARAM_VALUE BATT_LOW_VOLT=10.500000
+AT-0039.6: Received wanted PARAM_VALUE BATT_CRT_VOLT=0.000000
+AT-0039.6: Received wanted PARAM_VALUE FS_OPTIONS=16.000000
+AT-0039.6: Received wanted PARAM_VALUE SIM_BATT_VOLTAGE=12.600000
+AT-0039.6: CC_TYPE want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0039.6: CC_TYPE is now 0.000000
+AT-0039.6: CC_AXIS_MASK want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0039.6: CC_AXIS_MASK is now 0.000000
+AT-0039.6: RC6_OPTION want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0039.6: RC6_OPTION is now 0.000000
+AT-0039.6: BATT_FS_LOW_ACT want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0039.6: BATT_FS_LOW_ACT is now 0.000000
+AT-0039.6: BATT_LOW_VOLT want=10.500000 autopilot=10.5 (attempt=3/90)
+AT-0039.6: BATT_LOW_VOLT is now 10.500000
+AT-0039.6: BATT_CRT_VOLT want=0.000000 autopilot=0.0 (attempt=3/90)
+AT-0039.6: BATT_CRT_VOLT is now 0.000000
+AT-0039.6: FS_OPTIONS want=16.000000 autopilot=16.0 (attempt=3/90)
+AT-0039.6: FS_OPTIONS is now 16.000000
+AT-0039.6: SIM_BATT_VOLTAGE want=12.600000 autopilot=12.600000381469727 (attempt=3/90)
+AT-0039.6: SIM_BATT_VOLTAGE is now 12.600000
+AT-0039.6: Doing implicit context-pop reboot
+AT-0039.6: Drained 0 messages from mav (0.000000/s)
+AT-0039.6: AP: PreArm: Battery failsafe
+AT-0039.7: Rebooting SITL
+AT-0039.7: Sending param_request_read for (STAT_RESET)
+AT-0039.7: get_parameter(STAT_RESET): PARAM_VALUE {param_id : STAT_RESET, param_value : 1.0, param_type : 6, param_count : 1428, param_index : 65535}
+AT-0039.7: Sending param_request_read for (STAT_BOOTCNT)
+AT-0039.7: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 5.0, param_type : 4, param_count : 1428, param_index : 65535}
+AT-0039.7: Sending reboot command
+AT-0039.7: Sending COMMAND_LONG to (1,1) (MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN=246) (p1=1.000000 p2=1.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0039.7: Sending param_request_read for (STAT_BOOTCNT)
+AT-0039.7: While awaiting reboot received (COMMAND_ACK {command : 246, result : 0, progress : 0, result_param2 : 0, target_system : 250, target_component : 250})
+EOF on TCP socket
+Attempting reconnect
+[Errno 111] Connection refused sleeping
+AT-0039.8: get_parameter(STAT_BOOTCNT): None
+AT-0039.8: Sending param_request_read for (STAT_BOOTCNT)
+AT-0039.8: get_parameter(STAT_BOOTCNT): PARAM_VALUE {param_id : STAT_BOOTCNT, param_value : 6.0, param_type : 4, param_count : 1418, param_index : 65535}
+AT-0039.8: current=6.0 required=6
+AT-0039.8: Doing timesync roundtrip
+AT-0039.8: Received: TIMESYNC {tc1 : 180852000, ts1 : 173250}
+AT-0039.8: Received TIMESYNC response after 0.000057s
+AT-0039.8: Calling initialise-after-reboot
+AT-0039.8: AP: RCInput: decoding UDP (Pulses)
+AT-0039.8: Drained 0 messages from mav (0.000000/s)
+AT-0039.8: AP: Calibrating barometer
+AT-0039.9: Doing timesync roundtrip
+AT-0039.9: Received: TIMESYNC {tc1 : 1003856000, ts1 : 174250}
+AT-0039.9: Received TIMESYNC response after 0.000041s
+AT-0040.0: AP: Barometer 1 calibration complete
+AT-0040.0: AP: Barometer 2 calibration complete
+AT-0040.0: AP: ArduPilot Ready
+AT-0040.1: AP: RC7: SaveWaypoint MIDDLE
+AT-0040.1: Reboot complete
+AT-0040.1: set_parameters: ({})
+AT-0040.1: Sending COMMAND_LONG to (1,1) (MAV_CMD_REQUEST_MESSAGE=512) (p1=164.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0040.1: Simstate Close to startup location: dist=0.000000 max=1.000000 (simstate: Location(lat=-35.3629380 lng=149.1650850 no-alt) start-loc: Location(lat=-35.3629380 lng=149.1650850 alt=584.08m-ABSOLUTE))
+AT-0040.1: RC values good
+AT-0040.1: Custom controller A/B report for cc_scenario_battery_brake_land:
+AT-0040.1:   P+PID  max lean  30.0 deg, scenario  170.0 s, disarmed at   173.9 s (sim time)
+AT-0040.1:   STA    max lean  30.0 deg, scenario  170.8 s, disarmed at   174.9 s (sim time)
+AT-0040.2: Drained 36 messages from mav (2300.069218/s)
+AT-0040.2: set_parameters: ({})
+AT-0040.2: Drained 0 messages from mav (0.000000/s)
+AT-0040.2: AP: EKF3 IMU0 initialised
+AT-0040.2: AP: EKF3 IMU1 initialised
+AT-0040.2: AP: AHRS: EKF3 active
+AT-0040.3: Sending COMMAND_LONG to (1,1) (MAV_CMD_REQUEST_MESSAGE=512) (p1=164.000000 p2=0.000000 p3=0.000000 p4=0.000000 p5=0.000000 p6=0.000000  p7=0.000000)
+AT-0040.3: Simstate Close to startup location: dist=0.000000 max=2.000000 (simstate: Location(lat=-35.3629380 lng=149.1650850 no-alt) start-loc: Location(lat=-35.3629380 lng=149.1650850 alt=584.08m-ABSOLUTE))
+AT-0040.3: Downloading parameters
+AT-0040.3: AP: ArduCopter V4.8.0-dev (d9909f94)
+AT-0040.3: AP: f7beec683bd242b6ae14364474a1cb2c
+AT-0040.3: AP: Frame: QUAD/PLUS
+AT-0040.5: AP: EKF3 IMU1 tilt alignment complete
+AT-0040.5: AP: EKF3 IMU0 tilt alignment complete
+AT-0040.6: AP: EKF3 IMU1 MAG0 initial yaw alignment complete
+AT-0040.6: AP: EKF3 IMU0 MAG0 initial yaw alignment complete
+AT-0040.6: Downloaded 1428 parameters OK (attempt=1)
+AT-0040.6: Parameter leak check: clean
+AT-0040.6: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 1})
+AT-0040.6: MISSION_ACK.target_system has expected value 250
+AT-0040.6: MISSION_ACK.target_component has expected value 250
+AT-0040.6: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0040.6: AP: Fence Indexed OK
+AT-0040.6: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0040.6: MISSION_ACK.target_system has expected value 250
+AT-0040.6: MISSION_ACK.target_component has expected value 250
+AT-0040.6: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0040.6: AP: Flight plan received
+AT-0040.6: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 2})
+AT-0040.6: MISSION_ACK.target_system has expected value 250
+AT-0040.6: MISSION_ACK.target_component has expected value 250
+AT-0040.6: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0040.6: Received (MISSION_ACK {target_system : 250, target_component : 250, type : 0, mission_type : 0})
+AT-0040.6: MISSION_ACK.target_system has expected value 250
+AT-0040.6: MISSION_ACK.target_component has expected value 250
+AT-0040.6: MISSION_ACK.type has expected value 0 (MAV_MISSION_ACCEPTED)
+AT-0040.6: PASSED: "CustomControllerNLC_BatteryFailsafeBrakeLand (Battery failsafe brake/land action triggers BRAKE with P+PID and with the NLC (STA) custom controller)"
