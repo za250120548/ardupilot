@@ -45,7 +45,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-AXES = (('roll', 'Roll'), ('pitch', 'Pitch'), ('yaw', 'Yaw'))
+AXES = (('roll', 'Alabeo'), ('pitch', 'Cabeceo'), ('yaw', 'Guiñada'))
 
 # paleta categórica validada (orden fijo): 1 = controlador base, 2 = custom
 C_BASE = '#2a78d6'
@@ -112,9 +112,9 @@ def improvement(base, custom):
 
 
 # --------------------------------------------------------------- maniobras
-MANEUVER_NAMES = {('roll', +1): 'roll +', ('roll', -1): 'roll −',
-                  ('pitch', +1): 'pitch +', ('pitch', -1): 'pitch −',
-                  ('yaw', +1): 'yaw +', ('yaw', -1): 'yaw −'}
+MANEUVER_NAMES = {('roll', +1): 'alabeo +', ('roll', -1): 'alabeo −',
+                  ('pitch', +1): 'cabeceo +', ('pitch', -1): 'cabeceo −',
+                  ('yaw', +1): 'guiñada +', ('yaw', -1): 'guiñada −'}
 
 
 def maneuvers(rate, seg, ref_window=(0.25, 0.05), search=(0.2, 0.6), thr=2.0):
@@ -122,7 +122,7 @@ def maneuvers(rate, seg, ref_window=(0.25, 0.05), search=(0.2, 0.6), thr=2.0):
 
     segments.csv da el instante en que cambió la palanca con ~0.1 s de
     resolución. Se refina buscando el primer instante, en una ventana alrededor
-    de esa marca, en que la tasa deseada se aparta más de `thr` °/s de su valor
+    de esa marca, en que la velocidad angular deseada se aparta más de `thr` °/s de su valor
     previo. Devuelve una lista de dicts: axis, name, t0, t_end, step (cambio de
     PWM de palanca, con signo).
     """
@@ -213,7 +213,7 @@ def fig_tracking(rb, rc, lb, lc):
                plt.Line2D([], [], color=C_BASE), plt.Line2D([], [], color=C_CUSTOM)]
     fig.legend(handles, ['deseada', 'medida %s' % lb, 'medida %s' % lc], loc='upper right',
                ncol=3, bbox_to_anchor=(1.0, 1.0))
-    fig.suptitle('Seguimiento de la tasa angular', x=0.01, ha='left')
+    fig.suptitle('Seguimiento de la velocidad angular', x=0.01, ha='left')
     fig.tight_layout(rect=(0, 0, 1, 0.97))
     return fig
 
@@ -233,7 +233,7 @@ def fig_error(rb, rc, lb, lc, mans):
         h, l = a.get_legend_handles_labels()
         a.legend(h[::-1], l[::-1], loc='upper right')
     axs[-1].set_xlabel('tiempo desde el inicio de la fase (s)')
-    fig.suptitle('Error de tasa angular (deseada − medida)', x=0.01, ha='left')
+    fig.suptitle('Error de velocidad angular (deseada − medida)', x=0.01, ha='left')
     fig.tight_layout()
     return fig
 
@@ -259,16 +259,16 @@ def fig_rms(rb, rc, ab, ac, lb, lc, metrics):
     names = [n for _, n in AXES]
     vb = [rms(rate_error(rb, k)) for k, _ in AXES]
     vc = [rms(rate_error(rc, k)) for k, _ in AXES]
-    bar_pair(axs[0], names, vb, vc, lb, lc, 'RMS error de tasa (°/s)')
-    axs[0].set_title('Error de tasa  (%% = mejora del %s)' % lc)
+    bar_pair(axs[0], names, vb, vc, lb, lc, 'RMS error de velocidad angular (°/s)')
+    axs[0].set_title('Error de velocidad angular  (%% = diferencia relativa del %s)' % lc)
     for (k, n), b, c in zip(AXES, vb, vc):
-        metrics.append(('rms_error_tasa_deg_s', n, b, c, improvement(b, c)))
+        metrics.append(('rms_error_velocidad_angular_deg_s', n, b, c, improvement(b, c)))
     if ab is not None and ac is not None:
-        att = (('roll', 'Roll'), ('pitch', 'Pitch'),('yaw', 'Yaw'))
+        att = (('roll', 'Alabeo'), ('pitch', 'Cabeceo'))
         vb2 = [rms(ab['des_%s_deg' % k] - ab['%s_deg' % k]) for k, _ in att]
         vc2 = [rms(ac['des_%s_deg' % k] - ac['%s_deg' % k]) for k, _ in att]
         bar_pair(axs[1], [n for _, n in att], vb2, vc2, lb, lc, 'RMS error de actitud (°)')
-        axs[1].set_title('Error de actitud')
+        axs[1].set_title('Error de actitud (%% = diferencia relativa del %s)' % lc)
         for (k, n), b, c in zip(att, vb2, vc2):
             metrics.append(('rms_error_actitud_deg', n, b, c, improvement(b, c)))
     else:
@@ -277,6 +277,36 @@ def fig_rms(rb, rc, ab, ac, lb, lc, metrics):
     fig.legend(h, l, loc='upper right', ncol=2, bbox_to_anchor=(1.0, 1.06))
     fig.tight_layout()
     return fig
+
+def fig_rms_yaw(ab, ac, lb, lc, metrics):
+    """Figura y métricas RMS del error de actitud en yaw."""
+    fig, ax = plt.subplots(1, 1, figsize=(11, 4))
+    att = (('yaw', 'Guiñada'),)
+
+    if ab is not None and ac is not None:
+        required_b = ('des_yaw_deg', 'yaw_deg')
+        required_c = ('des_yaw_deg', 'yaw_deg')
+        if all(k in ab.columns for k in required_b) and all(k in ac.columns for k in required_c):
+            vb = [rms(ab['des_yaw_deg'] - ab['yaw_deg'])]
+            vc = [rms(ac['des_yaw_deg'] - ac['yaw_deg'])]
+            bar_pair(ax, ['Guiñada'], vb, vc, lb, lc, 'RMS error de actitud (°)')
+            ax.set_title('Error de actitud (%% = diferencia relativa del %s)' % lc)
+            metrics.append(('rms_error_actitud_deg', 'Yaw', vb[0], vc[0],
+                            improvement(vb[0], vc[0])))
+            h, l = ax.get_legend_handles_labels()
+            fig.legend(h, l, loc='upper right', ncol=2, bbox_to_anchor=(1.0, 1.06))
+        else:
+            ax.text(0.5, 0.5, 'Datos de actitud yaw no disponibles',
+                    ha='center', va='center', transform=ax.transAxes)
+            ax.set_axis_off()
+    else:
+        ax.text(0.5, 0.5, 'Datos de actitud yaw no disponibles',
+                ha='center', va='center', transform=ax.transAxes)
+        ax.set_axis_off()
+
+    fig.tight_layout()
+    return fig
+
 
 
 def fig_response(rb, rc, mb, mc, lb, lc, window):
@@ -302,7 +332,7 @@ def fig_response(rb, rc, mb, mc, lb, lc, window):
         a.set_title(name)
         a.set_xlabel('tiempo desde el inicio de la maniobra (s)')
         if i % ncol == 0:
-            a.set_ylabel('error de tasa (°/s)')
+            a.set_ylabel('error de velocidad angular (°/s)')
         if i == 0:
             a.legend(loc='upper right')
     for j in range(len(names), nrow * ncol):
@@ -323,8 +353,8 @@ def fig_settling(rb, rc, mb, mc, lb, lc, band, metrics):
         label = '%d: %s' % (m['index'], m['name'])
         rows.append((label, pb, pc, ib, ic, tb, tc))
         metrics.append(('asentamiento_s', label, tb, tc, improvement(tb, tc)))
-        metrics.append(('pico_error_tasa_deg_s', label, pb, pc, improvement(pb, pc)))
-        metrics.append(('iae_tasa_deg', label, ib, ic, improvement(ib, ic)))
+        metrics.append(('pico_error_velocidad_angular_deg_s', label, pb, pc, improvement(pb, pc)))
+        metrics.append(('iae_velocidad_angular_deg', label, ib, ic, improvement(ib, ic)))
     if not rows:
         return None
     labels = [r[0] for r in rows]
@@ -333,7 +363,7 @@ def fig_settling(rb, rc, mb, mc, lb, lc, band, metrics):
     w = 0.38
     for a, (ib_, ic_), unit, title in (
             (axs[0], (5, 6), 's', 'Tiempo de asentamiento (banda ±%.1f °/s)' % band),
-            (axs[1], (1, 2), '°/s', 'Pico de |error| de tasa')):
+            (axs[1], (1, 2), '°/s', 'Pico de |error| de velocidad angular')):
         vb = np.array([r[ib_] for r in rows], dtype=float)
         vc = np.array([r[ic_] for r in rows], dtype=float)
         a.bar(x - w / 2 - 0.01, np.nan_to_num(vb), w, color=C_BASE, label=lb)
@@ -499,7 +529,7 @@ def main():
     ap.add_argument('--out', help='carpeta de salida (por defecto RUN_DIR/figs)')
     ap.add_argument('--format', default='png', help='png, pdf, svg o lista separada por comas')
     ap.add_argument('--band', type=float, default=5.0,
-                    help='banda de asentamiento del error de tasa, °/s (por defecto 5)')
+                    help='banda de asentamiento del error de velocidad angular, °/s (por defecto 5)')
     ap.add_argument('--window', type=float, default=1.0,
                     help='segundos mostrados después del inicio de cada maniobra (fig. 04)')
     ap.add_argument('--motors', type=int, default=4)
@@ -540,6 +570,7 @@ def main():
     written += save(fig_tracking(rate_b, rate_c, lb, lc), out_dir, '01_seguimiento_tasa', fmt)
     written += save(fig_error(rate_b, rate_c, lb, lc, mb), out_dir, '02_error_tasa', fmt)
     written += save(fig_rms(rate_b, rate_c, att_b, att_c, lb, lc, metrics), out_dir, '03_resumen_rms', fmt)
+    written += save(fig_rms_yaw(att_b, att_c, lb, lc, metrics), out_dir, '03_a_resumen_rms', fmt)
 
     f = fig_response(rate_b, rate_c, mb, mc, lb, lc, args.window)
     if f is not None:
@@ -552,7 +583,7 @@ def main():
     if 'out_roll' in rate_b.columns and 'out_roll' in rate_c.columns:
         written += save(fig_effort(rate_b, rate_c, lb, lc, metrics), out_dir, '06_esfuerzo_control', fmt)
     else:
-        print('aviso: los CSV de tasa no tienen out_roll/out_pitch/out_yaw; se omite la fig. 06')
+        print('aviso: los CSV de velocidad angular no tienen out_roll/out_pitch/out_yaw; se omite la fig. 06')
 
     if ccmo_b is not None or ccmo_c is not None:
         written += save(fig_linearity(ccmo_b, ccmo_c, lb, lc, args.motors, params, metrics),
