@@ -98,6 +98,14 @@ def load_segments(run_dir, prefix):
     return seg if len(seg) else None
 
 
+def wrap180(d):
+    """envuelve una diferencia de ángulos (°) a [-180, 180).
+
+    El rumbo se registra en [0, 360); sin envolver, el cruce 359°->0° deja
+    muestras con error de ~360° y el RMS de guiñada sale inflado."""
+    return (np.asarray(d, dtype=float) + 180.0) % 360.0 - 180.0
+
+
 def rms(x):
     x = np.asarray(x, dtype=float)
     x = x[np.isfinite(x)]
@@ -289,8 +297,8 @@ def fig_rms_yaw(ab, ac, lb, lc, metrics):
         required_b = ('des_yaw_deg', 'yaw_deg')
         required_c = ('des_yaw_deg', 'yaw_deg')
         if all(k in ab.columns for k in required_b) and all(k in ac.columns for k in required_c):
-            vb = [rms(ab['des_yaw_deg'] - ab['yaw_deg'])]
-            vc = [rms(ac['des_yaw_deg'] - ac['yaw_deg'])]
+            vb = [rms(wrap180(ab['des_yaw_deg'] - ab['yaw_deg']))]
+            vc = [rms(wrap180(ac['des_yaw_deg'] - ac['yaw_deg']))]
             bar_pair(ax, ['Guiñada'], vb, vc, lb, lc, 'RMS error de actitud (°)')
             ax.set_title('Error de actitud (%% = diferencia relativa del %s)' % lc)
             metrics.append(('rms_error_actitud_deg', 'Yaw', vb[0], vc[0],
