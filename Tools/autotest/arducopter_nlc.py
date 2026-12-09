@@ -39,6 +39,23 @@ class AutoTestCopterNLC(AutoTestCopter):
     # yaw imbalance test: thrust factor of motors 1+2 and maximum time to warn (s)
     CC_YAW_ENGINE_MUL = 0.68
     CC_YAW_FAULT_S = 150
+    CC_REBOOT_RC_TIMEOUT_S = 5
+
+    def initialise_after_reboot_sitl(self):
+        '''same as AutoTest.initialise_after_reboot_sitl, but with a longer wait (CC_REBOOT_RC_TIMEOUT_S)
+        for RC_CHANNELS; the stream rates are requested again if the first wait times out'''
+        self.drain_mav()
+        self.wait_heartbeat()
+        self.set_streamrate(self.sitl_streamrate())
+        for i in range(0, 3):
+            try:
+                self.assert_receive_message('RC_CHANNELS')
+            except NotAchievedException:
+                self.progress("No RC_CHANNELS 1 s after reboot; requesting streams again")
+                self.set_streamrate(self.sitl_streamrate())
+                self.assert_receive_message('RC_CHANNELS', timeout=self.CC_REBOOT_RC_TIMEOUT_S)
+        self.progress("Reboot complete")
+
 
     def cc_setup(self, cc_type, active):
         '''select the custom controller backend and switch it on or off with RC6'''
@@ -117,7 +134,6 @@ class AutoTestCopterNLC(AutoTestCopter):
                 raise NotAchievedException("%s: no STATUSTEXT messages recorded" % label)
             report.append((label, results))
 
-        self.reboot_sitl()      # leave CC_TYPE=0 active for the following tests
         self.progress("Custom controller A/B report for %s:" % scenario.__name__)
         for label, r in report:
             disarm = "%7.1f s" % r['disarm_t'] if r['disarm_t'] is not None else "      -"
@@ -372,5 +388,5 @@ class AutoTestCopterNLC(AutoTestCopter):
             self.CustomControllerNLC_GCSFailsafe,
             self.CustomControllerNLC_RCFailsafe,
             self.CustomControllerNLC_Saturation,
-            self.CustomControllerNLC_YawImbalance,
+            self.CustomControllerNLC_YawImbalance
         ]
